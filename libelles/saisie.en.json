@@ -758,6 +758,7 @@
  "saisie.panneau.rouvrir_brouillon": "Reopen the entry (back to draft)",
  "saisie.panneau.rouvrir_titre": "Reopens the entry without changing anything",
  "saisie.panneau.sans_theme": "No theme",
+ "saisie.panneau.referentiels": "Appears in",
  "saisie.panneau.temps_phrase": "{agregation}: the value for {periode} is obtained from the periods entered in the most frequent framework.",
  "saisie.panneau.valeur": "Value",
  "saisie.panneau.valide_par": "by {auteur}<br>on {date} at {heure}",

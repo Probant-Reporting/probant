@@ -488,5 +488,18 @@
  "choix.phrase.utilisateur.role.validateur": "validador",
  "choix.phrase.typereponse.format.texte": "texto redigido",
  "choix.phrase.typereponse.format.tableau": "tabela",
- "cadre.connexion.entreprise.session_fermee": "A sua sessão terminou. Inicie sessão novamente com a conta da empresa."
+ "cadre.connexion.entreprise.session_fermee": "A sua sessão terminou. Inicie sessão novamente com a conta da empresa.",
+ "cadre.vue.nom": "A ver como {nom}",
+ "cadre.vue.region": "Vista como outra pessoa",
+ "cadre.vue.bandeau": "Está a ver a ferramenta como <strong>{nom}</strong> ({role}). Vê o que esta pessoa vê e não pode alterar nada.",
+ "cadre.vue.revenir": "Voltar à minha conta",
+ "cadre.vue.erreur": "Está a ver a ferramenta como {nom}.",
+ "cadre.vue.refus.ecriture": "Está a ver a ferramenta como outra pessoa: não pode alterar nada.",
+ "cadre.vue.refus.page": "Esta página não está disponível enquanto vê a ferramenta como outra pessoa.",
+ "cadre.vue.refus.inconnu": "Esta conta não existe.",
+ "cadre.vue.refus.soi": "Não pode ver a ferramenta como si próprio.",
+ "cadre.vue.refus.inactif": "A conta de {nom} está desativada. Só pode ver a ferramenta como uma pessoa com uma conta ativa.",
+ "cadre.vue.refus.plus_de_droits": "{nom} tem mais direitos do que o utilizador atual. Não pode ver a ferramenta como esta pessoa.",
+ "cadre.vue.terminee": "A vista como outra pessoa terminou. {motif}",
+ "cadre.vue.terminee_espace": "A vista como outra pessoa terminou porque mudou de espaço."
 }

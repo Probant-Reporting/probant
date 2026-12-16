@@ -3520,5 +3520,9 @@
  "admin.ailleurs.ia_eteinte": "Na het herstel staan de automatische herinneringen, de AI-assistent en de assistenten (MCP) van deze ruimte uit, en wachtende imports en exports op de achtergrond worden gestopt. Zet ze opnieuw aan op de pagina Herinneringen en in Instellingen als u ze nodig hebt.",
  "admin.sauvegarde.schema_inattendu": "De database van deze back-up heeft niet de structuur die deze versie van de tool verwacht ({detail}). De tool gebruikt hem niet.",
  "admin.restauration.erreur.retour": "Het herstel is mislukt nadat de database was vervangen: {erreur} De tool is teruggegaan naar de toestand van vóór het herstel (back-up “{avant}”). Uw gegevens zijn zoals voorheen, maar de assistent-tokens (MCP) van deze ruimte werken niet meer: iedereen maakt een nieuw token aan.",
- "admin.restauration.erreur.retour_impossible": "Het herstel is mislukt nadat de database was vervangen: {erreur} De tool kon niet teruggaan naar de toestand van vóór het herstel (back-up “{avant}”). Neem contact op met uw IT-team (installatiehandleiding, “If a restore is interrupted”)."
+ "admin.restauration.erreur.retour_impossible": "Het herstel is mislukt nadat de database was vervangen: {erreur} De tool kon niet teruggaan naar de toestand van vóór het herstel (back-up “{avant}”). Neem contact op met uw IT-team (installatiehandleiding, “If a restore is interrupted”).",
+ "admin.compte.vue.bouton": "Bekijken als deze persoon",
+ "admin.compte.vue.aide": "Bekijk de tool precies zoals {nom} hem ziet, zonder iets te kunnen wijzigen. Het begin en het einde worden in de geschiedenis vastgelegd.",
+ "admin.journal.action.vue_en_tant_que": "begon de tool te bekijken als",
+ "admin.journal.action.fin_vue_en_tant_que": "stopte met het bekijken van de tool als"
 }

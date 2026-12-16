@@ -102,6 +102,14 @@ Alleen een ruimtebeheerder kan ook de naam, het e-mailadres of het wachtwoord va
 
 In **Beheer › Accounts** staat het label **Ruimtebeheerder** naast de rol. Open het account en gebruik het kader **Beheerder of ruimtebeheerder** om een ruimtebeheerder aan te wijzen of weg te halen. Alleen een ruimtebeheerder ziet de knop, en alleen een actieve beheerder van de hoofdruimte kan worden aangewezen. Een ruimtebeheerder die geen actieve beheerder van de hoofdruimte meer is (andere rol, gedeactiveerd account, geblokkeerde aanmelding), verliest deze rol: de accountpagina vraagt om een bevestiging voordat ze opslaat. De tool houdt altijd een ruimtebeheerder die kan handelen: niemand kan de laatste deactiveren, een andere rol geven, verwijderen of blokkeren, en de tool vraagt eerst een andere ruimtebeheerder aan te wijzen. U kunt deze rol niet bij uzelf weghalen. Elke wijziging voegt een regel toe aan de **Geschiedenis**.
 
+## De tool bekijken als een andere persoon {#view-as}
+
+Om te controleren wat een persoon ziet, opent u het account in **Beheer › Accounts** en klikt u op **Bekijken als deze persoon**. De tool toont dan de menu’s, de pagina’s en de waarden die deze persoon ziet, met de rechten van deze persoon. Uw taal blijft hetzelfde.
+
+Zolang u de tool als een andere persoon bekijkt, kunt u niets wijzigen: de tool weigert elke wijziging en legt niets vast voor deze persoon (geen aanmelding, geen voorkeur). **Mijn account** is niet beschikbaar. Een banner boven aan elke pagina en de naam rechtsboven tonen als wie u de tool bekijkt. Klik op **Terug naar mijn account** om te stoppen. De weergave stopt ook wanneer u zich afmeldt of van ruimte wisselt. De **Geschiedenis** toont wanneer ze begon en wanneer ze stopte.
+
+U kunt de tool bekijken als elk ander actief account van de ruimte. Alleen een ruimtebeheerder kan de tool bekijken als een andere ruimtebeheerder.
+
 ## De KPI’s toewijzen {#assign}
 
 Elke cel van het raster is één KPI voor één organisatie. Het aanspreekpunt (SPOC) is de persoon die de KPI invoert.

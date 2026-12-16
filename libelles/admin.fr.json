@@ -3520,5 +3520,9 @@
  "admin.ailleurs.ia_eteinte": "Après la restauration, les relances automatiques, l'assistant IA et les assistants (MCP) de cet espace sont éteints, et les imports et exports en arrière-plan qui attendaient sont arrêtés. Rallumez-les dans la page Relances et dans Paramètres si vous en avez besoin.",
  "admin.sauvegarde.schema_inattendu": "La base de cette sauvegarde n'a pas la structure que cette version de l'outil attend ({detail}). L'outil ne l'utilise pas.",
  "admin.restauration.erreur.retour": "La restauration a échoué après le remplacement de la base : {erreur} L'outil est revenu à l'état d'avant la restauration (sauvegarde « {avant} »). Vos données sont telles qu'avant, mais les jetons des assistants (MCP) de cet espace ne fonctionnent plus : chaque personne en crée un nouveau.",
- "admin.restauration.erreur.retour_impossible": "La restauration a échoué après le remplacement de la base : {erreur} L'outil n'a pas pu revenir à l'état d'avant la restauration (sauvegarde « {avant} »). Contactez votre équipe informatique (guide d'installation, « Si une restauration est interrompue »)."
+ "admin.restauration.erreur.retour_impossible": "La restauration a échoué après le remplacement de la base : {erreur} L'outil n'a pas pu revenir à l'état d'avant la restauration (sauvegarde « {avant} »). Contactez votre équipe informatique (guide d'installation, « Si une restauration est interrompue »).",
+ "admin.compte.vue.bouton": "Voir en tant que cette personne",
+ "admin.compte.vue.aide": "Voyez l'outil exactement comme {nom} le voit, sans rien pouvoir modifier. Le début et la fin sont notés dans l'historique.",
+ "admin.journal.action.vue_en_tant_que": "a commencé à voir l'outil en tant que",
+ "admin.journal.action.fin_vue_en_tant_que": "a arrêté de voir l'outil en tant que"
 }

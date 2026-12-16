@@ -3520,5 +3520,9 @@
  "admin.ailleurs.ia_eteinte": "Depois do restauro, os lembretes automáticos, o assistente de IA e os assistentes (MCP) deste espaço ficam desligados, e as importações e exportações em segundo plano em espera são paradas. Volte a ligá-los na página Lembretes e em Definições se precisar deles.",
  "admin.sauvegarde.schema_inattendu": "A base de dados desta cópia de segurança não tem a estrutura que esta versão da ferramenta espera ({detail}). A ferramenta não a utiliza.",
  "admin.restauration.erreur.retour": "O restauro falhou depois de a base de dados ser substituída: {erreur} A ferramenta voltou ao estado anterior ao restauro (cópia de segurança «{avant}»). Os seus dados estão como antes, mas os tokens dos assistentes (MCP) deste espaço deixam de funcionar: cada pessoa cria um novo.",
- "admin.restauration.erreur.retour_impossible": "O restauro falhou depois de a base de dados ser substituída: {erreur} A ferramenta não conseguiu voltar ao estado anterior ao restauro (cópia de segurança «{avant}»). Contacte a sua equipa de informática (guia de instalação, «If a restore is interrupted»)."
+ "admin.restauration.erreur.retour_impossible": "O restauro falhou depois de a base de dados ser substituída: {erreur} A ferramenta não conseguiu voltar ao estado anterior ao restauro (cópia de segurança «{avant}»). Contacte a sua equipa de informática (guia de instalação, «If a restore is interrupted»).",
+ "admin.compte.vue.bouton": "Ver como esta pessoa",
+ "admin.compte.vue.aide": "Veja a ferramenta exatamente como {nom} a vê, sem poder alterar nada. O início e o fim ficam registados no histórico.",
+ "admin.journal.action.vue_en_tant_que": "começou a ver a ferramenta como",
+ "admin.journal.action.fin_vue_en_tant_que": "deixou de ver a ferramenta como"
 }

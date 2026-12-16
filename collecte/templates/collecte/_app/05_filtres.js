@@ -207,6 +207,10 @@
           const j = e.key === "ArrowDown" ? Math.min(cases.length - 1, i + 1) : i - 1;
           if (j < 0) (champ || cases[0]).focus(); else cases[j].focus();
         });
+        // Clic sur le nom d'un choix, sur la marge d'une ligne ou sur le texte du pied : le navigateur donnerait le focus à
+        // l'ancêtre focalisable de la page, le focus quitterait le panneau (focusout ci-dessous) et il se fermerait avant que
+        // le choix soit pris. On garde le focus où il est ; le clic sur le libellé coche toujours la case, comme sur le rond.
+        panneau.addEventListener("mousedown", (e) => { if (!e.target.closest("input, button")) e.preventDefault(); });
         etat();
         ancre.append(panneau);
         bouton.setAttribute("aria-expanded", "true");

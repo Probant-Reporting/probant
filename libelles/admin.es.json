@@ -3520,5 +3520,9 @@
  "admin.ailleurs.ia_eteinte": "Después de la restauración, los recordatorios automáticos, el asistente de IA y los asistentes (MCP) de este espacio están apagados, y las importaciones y exportaciones en segundo plano que esperaban se detienen. Vuelva a encenderlos en la página Recordatorios y en Configuración si los necesita.",
  "admin.sauvegarde.schema_inattendu": "La base de datos de esta copia de seguridad no tiene la estructura que espera esta versión de la herramienta ({detail}). La herramienta no la utiliza.",
  "admin.restauration.erreur.retour": "La restauración ha fallado después de sustituir la base de datos: {erreur} La herramienta ha vuelto al estado anterior a la restauración (copia de seguridad «{avant}»). Sus datos están como antes, pero los tokens de los asistentes (MCP) de este espacio dejan de funcionar: cada persona crea uno nuevo.",
- "admin.restauration.erreur.retour_impossible": "La restauración ha fallado después de sustituir la base de datos: {erreur} La herramienta no ha podido volver al estado anterior a la restauración (copia de seguridad «{avant}»). Póngase en contacto con su equipo informático (guía de instalación, «Si se interrumpe una restauración»)."
+ "admin.restauration.erreur.retour_impossible": "La restauración ha fallado después de sustituir la base de datos: {erreur} La herramienta no ha podido volver al estado anterior a la restauración (copia de seguridad «{avant}»). Póngase en contacto con su equipo informático (guía de instalación, «Si se interrumpe una restauración»).",
+ "admin.compte.vue.bouton": "Ver como esta persona",
+ "admin.compte.vue.aide": "Vea la herramienta exactamente como la ve {nom}, sin poder modificar nada. El inicio y el fin quedan anotados en el historial.",
+ "admin.journal.action.vue_en_tant_que": "empezó a ver la herramienta como",
+ "admin.journal.action.fin_vue_en_tant_que": "dejó de ver la herramienta como"
 }

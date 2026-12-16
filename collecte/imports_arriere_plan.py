@@ -38,6 +38,7 @@ from parametres import langues as L
 
 from . import imports as I
 from .models import Journal, TacheImport
+from .vue_en_tant_que import en_vue
 
 journal = logging.getLogger("collecte.imports")
 
@@ -153,6 +154,8 @@ def lancer(code=None):
 
 
 def demarrer_fil(code):
+    if en_vue():  # « Voir en tant que » : jamais de fil de fond (la garde des écritures ne couvre que la requête)
+        return
     with _verrou:
         f = _fils.get(code)
         if f is not None and f.is_alive():
@@ -353,7 +356,9 @@ def entretien(menage=False):
     """Tâches « en cours » sans signe de vie depuis ``PERIME`` secondes (processus arrêté : redémarrage, mise à jour) :
     reprises une fois depuis le début du fichier, sinon marquées « interrompues » (jamais « en cours » pour toujours).
     Appelé aussi par la page qui suit l'avancement : n'écrit rien s'il n'y a rien à faire. ``menage`` (file d'attente) :
-    supprime aussi les tâches finies depuis ``CONSERVER_JOURS`` jours."""
+    supprime aussi les tâches finies depuis ``CONSERVER_JOURS`` jours. Rien pendant une vue « en tant que »."""
+    if en_vue():
+        return
     limite = timezone.now() - datetime.timedelta(seconds=PERIME)
     for t in TacheImport.objects.filter(statut=T.EN_COURS, battement__lt=limite):
         if not t.arret_demande and t.reprises < REPRISES_MAX and default_storage.exists(t.chemin):

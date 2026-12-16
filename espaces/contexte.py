@@ -29,6 +29,9 @@ _racine = contextvars.ContextVar("espace_racine", default=None)  # préfixe d'or
 _tout = contextvars.ContextVar("espaces_toutes_les_bases", default=False)
 _acteur = contextvars.ContextVar("espaces_acteur", default=None)  # numéro du compte connecté (requête), None : commande
 _cache = contextvars.ContextVar("espace_objet", default=None)
+# fonction appelée avec l'alias de chaque base déclarée ou demandée par ``declarer`` pendant un bloc (``a_chaque_base``) :
+# une garde posée sur les bases d'une requête suit aussi celles qui apparaissent en cours de route
+_a_chaque_base = contextvars.ContextVar("espaces_a_chaque_base", default=None)
 _verrou = threading.Lock()
 
 ANONYME = 0  # acteur d'une requête sans personne connectée
@@ -129,7 +132,27 @@ def configuration(code):
 
 def declarer(code):
     """Déclare dans ce processus l'alias de base de l'espace ``code`` s'il manque, et le renvoie. Les dictionnaires de
-    configuration sont remplacés d'un bloc, sous verrou : un autre fil qui les parcourt n'est jamais gêné."""
+    configuration sont remplacés d'un bloc, sous verrou : un autre fil qui les parcourt n'est jamais gêné. Dans un bloc
+    ``a_chaque_base``, la fonction du bloc reçoit l'alias (déclaré ici ou déjà connu)."""
+    alias = _declarer(code)
+    suivre = _a_chaque_base.get()
+    if suivre is not None:
+        suivre(alias)
+    return alias
+
+
+@contextmanager
+def a_chaque_base(fonction):
+    """Pendant le bloc, ``fonction(alias)`` est appelée pour chaque base que ``declarer`` déclare ou renvoie (ce fil
+    seulement)."""
+    jeton = _a_chaque_base.set(fonction)
+    try:
+        yield
+    finally:
+        _a_chaque_base.reset(jeton)
+
+
+def _declarer(code):
     alias = alias_de(code)
     if alias in connections.settings:
         return alias

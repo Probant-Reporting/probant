@@ -758,6 +758,7 @@
  "saisie.panneau.rouvrir_brouillon": "Riapri l'inserimento (torna in bozza)",
  "saisie.panneau.rouvrir_titre": "Riapre l'inserimento senza modificare nulla",
  "saisie.panneau.sans_theme": "Nessun tema",
+ "saisie.panneau.referentiels": "Presente in",
  "saisie.panneau.temps_phrase": "{agregation}: il valore per {periode} è ottenuto dai periodi inseriti nel quadro di riferimento più frequente.",
  "saisie.panneau.valeur": "Valore",
  "saisie.panneau.valide_par": "da {auteur}<br>il {date} alle {heure}",

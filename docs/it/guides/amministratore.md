@@ -102,6 +102,14 @@ Solo un gestore degli spazi può anche cambiare il nome, l'e-mail o la password 
 
 In **Amministrazione › Account**, l'etichetta **Gestore degli spazi** appare accanto al ruolo. Per nominare o rimuovere un gestore degli spazi, aprire l'account e usare il riquadro **Amministratore o gestore degli spazi**. Solo un gestore degli spazi vede il pulsante, e si può nominare solo un amministratore attivo dello spazio principale. Un gestore degli spazi che non è più amministratore attivo dello spazio principale (altro ruolo, account disattivato, accesso bloccato) perde questo ruolo: la scheda dell'account chiede una conferma prima di salvare. Lo strumento conserva sempre un gestore degli spazi che può agire: nessuno può disattivare, cambiare il ruolo, eliminare o bloccare l'ultimo, e lo strumento chiede di nominare prima un altro gestore degli spazi. Non è possibile rimuovere questo ruolo a se stessi. Ogni modifica aggiunge una riga alla **Cronologia**.
 
+## Vedere lo strumento come un'altra persona {#view-as}
+
+Per verificare ciò che vede una persona, apri il suo account in **Amministrazione › Account** e fai clic su **Vedi come questa persona**. Lo strumento mostra allora i menu, le pagine e i valori che vede questa persona, con i suoi diritti. La tua lingua non cambia.
+
+Mentre vedi lo strumento come un'altra persona non puoi modificare nulla: lo strumento rifiuta ogni modifica e non registra nulla per questa persona (né accesso né preferenza). **Il mio account** non è disponibile. Un banner in cima a ogni pagina e il nome in alto a destra mostrano come chi vedi lo strumento. Fai clic su **Torna al mio account** per terminare. La vista termina anche quando esci o cambi spazio. La **Cronologia** mostra quando è iniziata e quando è terminata.
+
+Puoi vedere lo strumento come qualsiasi altro account attivo dello spazio. Solo un gestore degli spazi può vedere lo strumento come un altro gestore degli spazi.
+
 ## Assegnare i KPI {#assign}
 
 Ogni cella della griglia è un KPI per un'organizzazione. Il SPOC (referente) è la persona che lo inserisce.

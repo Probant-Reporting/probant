@@ -12,6 +12,11 @@
     <span>{% libelle_html "admin.compte.cases_spoc" n=nb_spoc %}{% if nb_valid %} · {% libelle_html "admin.compte.en_validation" n=nb_valid %}{% endif %}</span>
   </div>
 </div>
+{% if voir_en_tant_que %}{# « Voir en tant que » (collecte/vue_en_tant_que.py) : envoi ordinaire, la page entière change #}
+<div class="voir-en-tant-que">{% if voir_en_tant_que.motif %}<p class="aide-champ m-0">{{ voir_en_tant_que.motif }}</p>{% else %}
+  <form method="post" action="{% url 'collecte:admin_vue_en_tant_que' u.pk %}">{% csrf_token %}<button type="submit" class="secondaire">{% icone "eye" %} {% libelle "admin.compte.vue.bouton" %}</button></form>
+  <p class="aide-champ m-0">{% libelle "admin.compte.vue.aide" nom=u %}</p>{% endif %}</div>
+{% endif %}
 {% else %}
 <h2 class="texte-grand mb-4">{% libelle "admin.compte.nouveau" %}</h2>
 <p class="discret mt-0">{% libelle "admin.compte.nouveau_aide" %}</p>

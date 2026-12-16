@@ -1150,8 +1150,18 @@ def compte(request, user_id=None):
         "nb_valid": u.attributions.filter(role=Attribution.Role.VALIDATEUR).count() if u.pk else 0,
         "supprimable": u.pk and supprimable(u, request.user), "adresse": request.build_absolute_uri(reverse("collecte:accueil")),
         "moi": u.pk == request.user.pk, "perimetre": _arbre_perimetre(form),
+        "voir_en_tant_que": _voir_en_tant_que(u, request.user),
         "identite_verrouillee": identite_verrouillee_message(form.identite_verrouillee) if form.identite_verrouillee else "",
     })
+
+
+def _voir_en_tant_que(u, moi):
+    """« Voir en tant que » de la fiche : None (nouveau compte, soi-même), sinon {"motif"} (« » : bouton proposé)."""
+    from .vue_en_tant_que import motif_refus_cible
+
+    if not u.pk or u.pk == moi.pk:
+        return None
+    return {"motif": motif_refus_cible(moi, u)}
 
 
 def _enregistrer_compte(request, form, avant, nouveau):
@@ -1792,7 +1802,8 @@ FAMILLES = [
                                                             'reglage_emails', 'test_email_echec', 'reglage_alertes', 'test_alerte', 'test_alerte_echec', 'reglage_mise_a_jour_auto',
                                                             'depot_sauvegarde', 'reglage_copie_externe', 'essai_copie_externe']),
     ("relance", "admin.journal.famille.relance", ['relance', 'relance_manuelle', 'relance_auto', 'reglage_relances']),
-    ("compte", "admin.journal.famille.compte", ['creation_compte', 'reglage_compte', 'mot_de_passe', 'changement_mdp', 'suppression_compte']),
+    ("compte", "admin.journal.famille.compte", ['creation_compte', 'reglage_compte', 'mot_de_passe', 'changement_mdp', 'suppression_compte',
+                                                  'vue_en_tant_que', 'fin_vue_en_tant_que']),  # « Voir en tant que » (vue_en_tant_que.py)
     # assistants (serveur MCP, docs/mcp.md) : chaque appel d'outil (journal des données) ; jetons et réglages (administration)
     # (écritures : une ligne par appel ; lectures et appels refusés : une ligne par personne et par jour, serveur_mcp/journal.py)
     ("mcp", "admin.journal.famille.mcp", ['appel_mcp', 'appels_mcp', 'refus_mcp']),

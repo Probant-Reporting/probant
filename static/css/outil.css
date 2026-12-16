@@ -133,6 +133,29 @@ nav.onglets a:focus-visible, .compte-haut a:focus-visible, .compte-haut button:f
 .compte-haut .moi:hover { background: var(--bandeau-survol); color: var(--sur-bandeau); }
 .compte-haut .moi .avatar { margin: 0; width: 32px; height: 32px; border-color: var(--bandeau-actif); }
 .compte-haut .moi small { display: block; font-size: var(--taille-mini); }
+/* « Voir en tant que » (collecte/vue_en_tant_que.py) : nom de la personne vue en haut à droite (pas un lien), bandeau
+   sous la barre du haut sur toutes les pages, avec « Revenir à mon compte » */
+.compte-haut .moi.vue-en-tant-que, .compte-haut .moi.vue-en-tant-que:hover { background: var(--orange-pale); color: var(--orange-texte); cursor: default; }
+.compte-haut .moi.vue-en-tant-que .avatar { border-color: var(--orange); }
+.compte-haut .moi.vue-en-tant-que > .icone-svg { flex: none; width: 18px; height: 18px; margin-left: 6px; }
+/* nom de la personne vue : visible à toutes les largeurs où il tient (plus fort que les règles qui cachent le nom du
+   compte sous 1 600 px et que « bandeau-serre » : les onglets se serrent avant), coupé s'il est long ; sur téléphone,
+   lu par les lecteurs d'écran et donné par l'infobulle, sans élargir la page */
+.compte-haut .moi.vue-en-tant-que { min-width: 0; }
+.haut .compte-haut .moi.vue-en-tant-que .nom-compte { display: block; min-width: 0; max-width: 240px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.haut .compte-haut .moi.vue-en-tant-que .nom-compte small { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1100px) { .haut .compte-haut .moi.vue-en-tant-que .nom-compte { max-width: 160px; } }
+@media (max-width: 560px) { .haut .compte-haut .moi.vue-en-tant-que .nom-compte { position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+.voir-en-tant-que { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin: 0 0 16px; }
+.bandeau-vue { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 8px 24px; background: var(--orange-pale);
+  color: var(--orange-texte); border-bottom: 1px solid var(--orange-bord); }
+.bandeau-vue > .icone-svg { flex: none; width: 20px; height: 20px; }
+.bandeau-vue p { margin: 0; flex: 1 1 260px; }
+.bandeau-vue form { margin: 0; }
+.bandeau-vue button { min-height: 36px; }
+@media (max-width: 560px) { .bandeau-vue { padding: 8px 16px; } .bandeau-vue form, .bandeau-vue button { width: 100%; } }
 button.deconnexion { background: none; border: 1px solid transparent; color: var(--sur-bandeau); padding: 6px; border-radius: var(--coin); }
 button.deconnexion:hover { background: var(--bandeau-survol); color: var(--sur-bandeau); border-color: transparent; }
 button.deconnexion svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -372,8 +395,10 @@ body.panneau-ouvert #panneau { transform: none; visibility: visible; transition:
 .panneau-haut { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .page-cellule [data-fermer] { display: none; }
 .page-cellule { max-width: 640px; background: var(--surface); border-radius: var(--coin-carte); padding: var(--marge-carte); border: 1px solid var(--bord); }
-.definition { background: var(--fond); border-radius: var(--coin); padding: 10px 14px; margin: 12px 0; }
-.definition p { margin: 6px 0; }
+/* Définition d'un KPI (panneau de saisie, aperçu des paramètres) : sans fond, un filet au-dessus, texte à la taille des aides */
+.definition { border-top: 1px solid var(--bord); padding: 10px 0 2px; margin: 14px 0 12px; font-size: var(--taille-petite); line-height: 1.5; color: var(--texte); }
+.definition p { margin: 6px 0 0; max-width: 62ch; }
+.definition p strong { color: var(--texte-doux); font-weight: 600; }
 .champ-valeur { display: flex; align-items: center; border: 1px solid var(--contour); border-radius: var(--coin); padding: 0 10px; max-width: 280px; background: var(--surface); }
 .champ-valeur input { border: 0; outline: 0; flex: 1; font-size: var(--taille-grande); padding: 8px 0; min-width: 0; }
 .champ-valeur:focus-within { outline: 2px solid var(--principale-texte); outline-offset: 1px; border-color: var(--principale-texte); }
@@ -1436,7 +1461,7 @@ button.bascule-statut.actif { color: var(--vert-texte); } button.bascule-statut.
 button.bascule-statut.actif .glissiere::after { left: 21px; }
 .titre-cellule { font-size: var(--taille-grande); margin: 6px 0 6px; line-height: 1.3; }
 .puces-cellule { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: var(--taille-mini); margin-bottom: 4px; }
-details.definition > summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 6px; }
+details.definition > summary { cursor: pointer; font-weight: 600; font-size: var(--taille-mini); color: var(--texte-doux); list-style: none; min-height: 24px; display: flex; align-items: center; gap: 6px; }
 details.definition > summary::before { content: ""; display: inline-block; width: 14px; height: 14px; vertical-align: -2px; background: var(--texte-doux); -webkit-mask: var(--svg-chevron) center / contain no-repeat; mask: var(--svg-chevron) center / contain no-repeat; transition: transform .15s; }
 details.definition[open] > summary::before { transform: rotate(90deg); }
 .carte-saisie { border: 1px solid var(--bord); border-radius: var(--coin-carte); padding: var(--marge-bloc); background: var(--surface-vive); margin: 12px 0; }

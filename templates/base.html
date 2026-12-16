@@ -51,10 +51,14 @@
           <span class="chevron" aria-hidden="true">{% icone "chevron-bas" %}</span></button>
         <div id="choix-reponse" class="panneau-choix-reponse" role="dialog" aria-labelledby="titre-choix-reponse" hidden data-url="{% url 'collecte:choix_reponse' %}"></div>
       </div>{% endwith %}{% endwith %}{% endif %}
-      {% include "espaces/_selecteur.html" %}
+      {% if not vue_en_tant_que %}{% include "espaces/_selecteur.html" %}{% endif %}{# changer d'espace arrête la vue #}
       {% include "_choix_langue.html" %}
       {% if aide_url %}{% libelle "cadre.aide.lien" as texte_aide %}<a class="aide-haut" href="{{ aide_url }}"title="{{ texte_aide }}" aria-label="{{ texte_aide }}">{% icone "circle-help" "" %}</a>{% endif %}
+      {% if vue_en_tant_que %}{# « Voir en tant que » : la personne vue, sans lien vers son compte #}
+      {% libelle "cadre.vue.nom" nom=user as t_vu %}<span class="moi vue-en-tant-que" title="{{ t_vu }}">{% icone "eye" %}{% avatar user %}<span class="nom-compte">{{ t_vu }}<small>{{ user|choix:"role" }}</small></span></span>
+      {% else %}
       <a class="moi" href="{% url 'collecte:mon_compte' %}" title="{% libelle "cadre.compte.lien" nom=user %}">{% avatar user %}<span class="nom-compte">{{ user }}<small>{{ user|choix:"role" }}</small></span></a>
+      {% endif %}
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}{% libelle "cadre.deconnexion" as deconnexion %}<button class="deconnexion" type="submit" title="{{ deconnexion }}" aria-label="{{ deconnexion }}">{% icone "deconnexion" "" %}</button></form>
     </div>
     {% else %}
@@ -62,6 +66,12 @@
     {% endif %}
   </div>
 </header>
+{% if vue_en_tant_que %}{# « Voir en tant que » (collecte/vue_en_tant_que.py) : sur toutes les pages, avec le retour #}
+<div class="bandeau-vue" role="region" aria-label="{% libelle "cadre.vue.region" %}">{% icone "eye" %}
+  <p>{% libelle_html "cadre.vue.bandeau" nom=user role=user|choix_phrase:"role" %}</p>
+  <form method="post" action="{% url 'collecte:vue_en_tant_que_fin' %}">{% csrf_token %}<button type="submit">{% libelle "cadre.vue.revenir" %}</button></form>
+</div>
+{% endif %}
 {% if visite %}{% include "_visite.html" %}{% endif %}
 <main id="contenu" tabindex="-1">
   {% block messages %}{% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m|premiere_phrase_gras }}</li>{% endfor %}</ul>{% endif %}{% endblock %}

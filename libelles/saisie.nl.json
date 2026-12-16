@@ -758,6 +758,7 @@
  "saisie.panneau.rouvrir_brouillon": "De invoer heropenen (terug naar concept)",
  "saisie.panneau.rouvrir_titre": "Heropent de invoer zonder iets te wijzigen",
  "saisie.panneau.sans_theme": "Geen thema",
+ "saisie.panneau.referentiels": "Komt voor in",
  "saisie.panneau.temps_phrase": "{agregation}: de waarde voor {periode} wordt verkregen uit de perioden die zijn ingevoerd in het kader met de hoogste frequentie.",
  "saisie.panneau.valeur": "Waarde",
  "saisie.panneau.valide_par": "door {auteur}<br>op {date} om {heure}",

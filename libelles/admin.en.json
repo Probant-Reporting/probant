@@ -3520,5 +3520,9 @@
  "admin.ailleurs.ia_eteinte": "After the restore, the automatic reminders, the AI assistant, and the assistants (MCP) of this space are off, and the background imports and exports that were waiting are stopped. Turn them on again on the Reminders page and in Settings if you need them.",
  "admin.sauvegarde.schema_inattendu": "The database of this backup does not have the structure that this version of the tool expects ({detail}). The tool does not use it.",
  "admin.restauration.erreur.retour": "The restore failed after the database was replaced: {erreur} The tool went back to the state before the restore (backup “{avant}”). Your data is as it was, but the assistant tokens (MCP) of this space no longer work: each person creates a new one.",
- "admin.restauration.erreur.retour_impossible": "The restore failed after the database was replaced: {erreur} The tool could not go back to the state before the restore (backup “{avant}”). Contact your IT team (installation guide, “If a restore is interrupted”)."
+ "admin.restauration.erreur.retour_impossible": "The restore failed after the database was replaced: {erreur} The tool could not go back to the state before the restore (backup “{avant}”). Contact your IT team (installation guide, “If a restore is interrupted”).",
+ "admin.compte.vue.bouton": "View as this person",
+ "admin.compte.vue.aide": "See the tool exactly as {nom} sees it, without changing anything. The start and the end go into the history.",
+ "admin.journal.action.vue_en_tant_que": "started viewing the tool as",
+ "admin.journal.action.fin_vue_en_tant_que": "stopped viewing the tool as"
 }

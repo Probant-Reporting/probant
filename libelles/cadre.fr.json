@@ -488,5 +488,18 @@
  "choix.phrase.utilisateur.role.validateur": "validateur",
  "choix.phrase.typereponse.format.texte": "texte rédigé",
  "choix.phrase.typereponse.format.tableau": "tableau",
- "cadre.connexion.entreprise.session_fermee": "Votre session est terminée. Connectez-vous de nouveau avec votre compte d'entreprise."
+ "cadre.connexion.entreprise.session_fermee": "Votre session est terminée. Connectez-vous de nouveau avec votre compte d'entreprise.",
+ "cadre.vue.nom": "Vu en tant que {nom}",
+ "cadre.vue.region": "Vue en tant qu'une autre personne",
+ "cadre.vue.bandeau": "Vous voyez l'outil en tant que <strong>{nom}</strong> ({role}). Vous voyez ce que voit cette personne, et vous ne pouvez rien modifier.",
+ "cadre.vue.revenir": "Revenir à mon compte",
+ "cadre.vue.erreur": "Vous voyez l'outil en tant que {nom}.",
+ "cadre.vue.refus.ecriture": "Vous voyez l'outil en tant qu'une autre personne : vous ne pouvez rien modifier.",
+ "cadre.vue.refus.page": "Cette page n'est pas disponible quand vous voyez l'outil en tant qu'une autre personne.",
+ "cadre.vue.refus.inconnu": "Ce compte n'existe pas.",
+ "cadre.vue.refus.soi": "Vous ne pouvez pas voir l'outil en tant que vous-même.",
+ "cadre.vue.refus.inactif": "Le compte de {nom} est désactivé. Vous ne pouvez voir l'outil qu'en tant qu'une personne dont le compte est actif.",
+ "cadre.vue.refus.plus_de_droits": "{nom} a plus de droits que vous. Vous ne pouvez pas voir l'outil en tant que cette personne.",
+ "cadre.vue.terminee": "La vue en tant qu'une autre personne s'est arrêtée. {motif}",
+ "cadre.vue.terminee_espace": "La vue en tant qu'une autre personne s'est arrêtée, car vous avez changé d'espace."
 }

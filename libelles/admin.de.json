@@ -3520,5 +3520,9 @@
  "admin.ailleurs.ia_eteinte": "Nach der Wiederherstellung sind die automatischen Erinnerungen, der KI-Assistent und die Assistenten (MCP) dieses Bereichs ausgeschaltet, und wartende Importe und Exporte im Hintergrund werden angehalten. Schalten Sie sie auf der Seite Erinnerungen und unter Einstellungen wieder ein, wenn Sie sie brauchen.",
  "admin.sauvegarde.schema_inattendu": "Die Datenbank dieser Sicherung hat nicht die Struktur, die diese Version des Tools erwartet ({detail}). Das Tool verwendet sie nicht.",
  "admin.restauration.erreur.retour": "Die Wiederherstellung ist nach dem Ersetzen der Datenbank fehlgeschlagen: {erreur} Das Tool ist zum Zustand vor der Wiederherstellung zurückgekehrt (Sicherung „{avant}“). Ihre Daten sind wie vorher, aber die Assistenten-Token (MCP) dieses Bereichs funktionieren nicht mehr: Jede Person erstellt ein neues.",
- "admin.restauration.erreur.retour_impossible": "Die Wiederherstellung ist nach dem Ersetzen der Datenbank fehlgeschlagen: {erreur} Das Tool konnte nicht zum Zustand vor der Wiederherstellung zurückkehren (Sicherung „{avant}“). Wenden Sie sich an Ihr IT-Team (Installationsanleitung, „If a restore is interrupted“)."
+ "admin.restauration.erreur.retour_impossible": "Die Wiederherstellung ist nach dem Ersetzen der Datenbank fehlgeschlagen: {erreur} Das Tool konnte nicht zum Zustand vor der Wiederherstellung zurückkehren (Sicherung „{avant}“). Wenden Sie sich an Ihr IT-Team (Installationsanleitung, „If a restore is interrupted“).",
+ "admin.compte.vue.bouton": "Als diese Person ansehen",
+ "admin.compte.vue.aide": "Sehen Sie das Tool genau so, wie {nom} es sieht, ohne etwas ändern zu können. Beginn und Ende werden im Verlauf vermerkt.",
+ "admin.journal.action.vue_en_tant_que": "hat begonnen, das Tool zu sehen als",
+ "admin.journal.action.fin_vue_en_tant_que": "hat aufgehört, das Tool zu sehen als"
 }

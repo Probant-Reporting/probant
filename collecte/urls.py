@@ -22,6 +22,7 @@ from . import views
 from . import vues_cellule
 from . import vues_referentiel_kpi
 from . import vues_relances
+from . import vue_en_tant_que as VET
 
 app_name = "collecte"
 
@@ -119,6 +120,9 @@ urlpatterns = [
     path("administration/comptes/nouveau/", A.compte, name="admin_compte_nouveau"),
     path("administration/comptes/connexions/", vues_connexions.historique, name="admin_connexions"),
     path("administration/comptes/<int:user_id>/", A.compte, name="admin_compte"),
+    # « Voir en tant que » (collecte/vue_en_tant_que.py) : commencer depuis la fiche, revenir à son compte
+    path("administration/comptes/<int:user_id>/voir-en-tant-que/", VET.commencer, name="admin_vue_en_tant_que"),
+    path("vue-en-tant-que/fin/", VET.terminer, name="vue_en_tant_que_fin"),
     path("administration/journal/", A.journal, name="admin_journal"),
     path("administration/journal/supprimes/", CB.tous_supprimes, name="admin_supprimes"),  # Récemment supprimés (tous)
     path("administration/preuves/", CV.page, name="admin_preuves"),  # Preuves à supprimer (KPI sensibles)

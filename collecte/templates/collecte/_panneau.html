@@ -46,10 +46,6 @@
 {% endif %}
 <h2 class="titre-cellule">{{ kpi.nom }}</h2>
 <div class="puces-cellule"><span class="id-chip">{{ kpi.code }}</span>{% etiquette_niveau org org.nom %}</div>
-{% if places %}<ul class="places-kpi">{% for r, chemin, e in places %}
-  <li>{% etiquette_referentiel r %} <span class="discret">{% for t in chemin %}{{ t }}{% if not forloop.last %} › {% endif %}{% empty %}{% libelle "saisie.panneau.sans_theme" %}{% endfor %}{% if not e.obligatoire %} · {% libelle "saisie.ligne.facultatif" %}{% endif %}</span>
-    {% with l=e|tr:"libelle" %}{% if l %}<br><span class="discret">{% libelle "saisie.guillemets" texte=l %}</span>{% endif %}{% endwith %}</li>{% endfor %}</ul>{% endif %}
-
 {% if succes %}{% encart "succes" %}{{ succes }}{% endencart %}{% endif %}
 {% if info_justif %}{% encart "info" role="status" tabindex="-1" data_message_justif=True %}{{ info_justif }}{% endencart %}{% endif %}
 {% if hors_periode %}
@@ -71,13 +67,6 @@
   {% for p in points %}{% if not p.motif %}{% include "collecte/_point_a_verifier.html" %}{% endif %}{% endfor %}
 </section>
 {% endif %}
-{% if definition %}
-<details class="definition" open>
-  <summary>{% libelle "saisie.panneau.definition" %}</summary>
-  {% for c, texte in definition %}<p>{% if c.code != categorie_principale %}<strong>{{ c }}.</strong> {% endif %}{{ texte|linebreaksbr }}</p>{% endfor %}
-</details>
-{% endif %}
-
 {% if calculee %}
   <h3>{% libelle "saisie.panneau.resultat" %}</h3>
   <p class="texte-grand m-0 mt-4 mb-4">{% valeur reponse kpi %}</p>
@@ -85,6 +74,7 @@
   {% if not forcage.forcee %}<p class="discret">{% if reponse.origine == "import" %}{% libelle "saisie.panneau.calcul.importe" %}{% elif cumul %}{% libelle "saisie.panneau.calcul.cumul" %}{% elif kpi.est_calcule and org.niveau_id == kpi.granularite_id %}{% libelle "saisie.panneau.calcul.formule" %}{% else %}{% libelle "saisie.panneau.calcul.agrege" %}{% endif %}</p>{% endif %}
   {% if reponse.message_calcul %}<p class="discret">{{ reponse.message_calcul }}</p>{% endif %}
   {% if forcage %}{% include "collecte/_forcage.html" %}{% endif %}
+  {% include "collecte/_definition_panneau.html" %}{# juste sous le résultat, avant ses composantes et le détail de l'agrégation #}
   {% if sources %}
   <h3>{% libelle "saisie.panneau.composantes" %}</h3>
   {% for k, decalage, r, o in sources %}
@@ -194,6 +184,7 @@
   <div class="actions"><button type="submit" name="action" value="brouillon" class="secondaire">{% libelle "saisie.panneau.rouvrir_brouillon" %}</button></div>
   {% endif %}
 </form>
+{% include "collecte/_definition_panneau.html" %}
 
 <section class="bloc-cellule">
 <h3>{% libelle "saisie.panneau.preuves" %} {% if kpi.preuve_obligatoire %}<span class="pastille-obligatoire">{% libelle "saisie.panneau.preuve_obligatoire" %}</span>{% endif %}</h3>
@@ -233,4 +224,13 @@
 </div>
 {% else %}<p class="discret">{% libelle "saisie.panneau.aucune_valeur_periodes" %}</p>{% endif %}
 </section>
+{% if places %}
+{% comment %}où le KPI figure : en bas du panneau, rien qui doive rester sous les yeux pendant la saisie{% endcomment %}
+<section class="bloc-cellule bloc-places">
+<h3>{% libelle "saisie.panneau.referentiels" %}</h3>
+<ul class="places-kpi">{% for r, chemin, e in places %}
+  <li>{% etiquette_referentiel r %} <span class="discret">{% for t in chemin %}{{ t }}{% if not forloop.last %} › {% endif %}{% empty %}{% libelle "saisie.panneau.sans_theme" %}{% endfor %}{% if not e.obligatoire %} · {% libelle "saisie.ligne.facultatif" %}{% endif %}</span>
+    {% with l=e|tr:"libelle" %}{% if l %}<br><span class="discret">{% libelle "saisie.guillemets" texte=l %}</span>{% endif %}{% endwith %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
 {% if admin %}<p class="discret mt-16"><a href="{% url 'collecte:referentiel' %}?kpi={{ kpi.code|urlencode }}">{% libelle "saisie.panneau.regler_kpi" %}</a> {% libelle "saisie.panneau.regler_kpi_suite" %}</p>{% endif %}

@@ -488,5 +488,18 @@
  "choix.phrase.utilisateur.role.validateur": "Validator",
  "choix.phrase.typereponse.format.texte": "Freitext",
  "choix.phrase.typereponse.format.tableau": "Tabelle",
- "cadre.connexion.entreprise.session_fermee": "Ihre Sitzung ist beendet. Melden Sie sich erneut mit Ihrem Firmenkonto an."
+ "cadre.connexion.entreprise.session_fermee": "Ihre Sitzung ist beendet. Melden Sie sich erneut mit Ihrem Firmenkonto an.",
+ "cadre.vue.nom": "Ansicht als {nom}",
+ "cadre.vue.region": "Ansicht als andere Person",
+ "cadre.vue.bandeau": "Sie sehen das Tool als <strong>{nom}</strong> ({role}). Sie sehen, was diese Person sieht, und können nichts ändern.",
+ "cadre.vue.revenir": "Zurück zu meinem Konto",
+ "cadre.vue.erreur": "Sie sehen das Tool als {nom}.",
+ "cadre.vue.refus.ecriture": "Sie sehen das Tool als andere Person: Sie können nichts ändern.",
+ "cadre.vue.refus.page": "Diese Seite ist nicht verfügbar, solange Sie das Tool als andere Person sehen.",
+ "cadre.vue.refus.inconnu": "Dieses Konto existiert nicht.",
+ "cadre.vue.refus.soi": "Sie können das Tool nicht als Sie selbst ansehen.",
+ "cadre.vue.refus.inactif": "Das Konto von {nom} ist deaktiviert. Sie können das Tool nur als Person mit aktivem Konto sehen.",
+ "cadre.vue.refus.plus_de_droits": "{nom} hat mehr Rechte als Sie. Sie können das Tool nicht als diese Person sehen.",
+ "cadre.vue.terminee": "Die Ansicht als andere Person wurde beendet. {motif}",
+ "cadre.vue.terminee_espace": "Die Ansicht als andere Person wurde beendet, weil Sie den Bereich gewechselt haben."
 }

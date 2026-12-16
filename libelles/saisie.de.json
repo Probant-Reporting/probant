@@ -758,6 +758,7 @@
  "saisie.panneau.rouvrir_brouillon": "Eingabe wieder öffnen (zurück zum Entwurf)",
  "saisie.panneau.rouvrir_titre": "Öffnet die Eingabe wieder, ohne etwas zu ändern",
  "saisie.panneau.sans_theme": "Kein Thema",
+ "saisie.panneau.referentiels": "Enthalten in",
  "saisie.panneau.temps_phrase": "{agregation}: Der Wert für {periode} ergibt sich aus den Perioden, die im Berichtsrahmen mit der höchsten Häufigkeit erfasst wurden.",
  "saisie.panneau.valeur": "Wert",
  "saisie.panneau.valide_par": "von {auteur}<br>am {date} um {heure}",

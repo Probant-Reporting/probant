@@ -2,5 +2,9 @@
 <html lang="{% langue_page %}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% libelle "cadre.erreur.403.titre" %} – {% libelle "cadre.erreur.code" code=403 %}</title>
 {% include "_style_erreur.html" %}</head>
-<body><main><p class="code-erreur">{% libelle "cadre.erreur.code" code=403 %}</p><h1>{% libelle "cadre.erreur.403.titre" %}</h1><p>{% libelle "cadre.erreur.403.texte" %} {% libelle "cadre.erreur.403.contact" %}</p><p><a href="/">{% libelle "cadre.erreur.accueil" %}</a></p></main></body>
+<body><main><p class="code-erreur">{% libelle "cadre.erreur.code" code=403 %}</p><h1>{% libelle "cadre.erreur.403.titre" %}</h1>
+{% if vue_en_tant_que %}{# « Voir en tant que » : le motif du refus à la place du texte général, l'accueil de l'espace courant et le retour #}
+<p>{% if exception %}{{ exception }} {% endif %}{% libelle "cadre.vue.erreur" nom=user %}</p><p><a href="{% url 'collecte:accueil' %}">{% libelle "cadre.erreur.accueil" %}</a></p>
+<form method="post" action="{% url 'collecte:vue_en_tant_que_fin' %}">{% csrf_token %}<button type="submit">{% libelle "cadre.vue.revenir" %}</button></form>
+{% else %}<p>{% libelle "cadre.erreur.403.texte" %} {% libelle "cadre.erreur.403.contact" %}</p><p><a href="/">{% libelle "cadre.erreur.accueil" %}</a></p>{% endif %}</main></body>
 </html>

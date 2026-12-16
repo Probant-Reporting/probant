@@ -488,5 +488,18 @@
  "choix.phrase.utilisateur.role.validateur": "validador",
  "choix.phrase.typereponse.format.texte": "texto redactado",
  "choix.phrase.typereponse.format.tableau": "tabla",
- "cadre.connexion.entreprise.session_fermee": "Su sesión ha terminado. Vuelva a iniciar sesión con su cuenta de empresa."
+ "cadre.connexion.entreprise.session_fermee": "Su sesión ha terminado. Vuelva a iniciar sesión con su cuenta de empresa.",
+ "cadre.vue.nom": "Viendo como {nom}",
+ "cadre.vue.region": "Vista como otra persona",
+ "cadre.vue.bandeau": "Está viendo la herramienta como <strong>{nom}</strong> ({role}). Ve lo que ve esta persona y no puede modificar nada.",
+ "cadre.vue.revenir": "Volver a mi cuenta",
+ "cadre.vue.erreur": "Está viendo la herramienta como {nom}.",
+ "cadre.vue.refus.ecriture": "Está viendo la herramienta como otra persona: no puede modificar nada.",
+ "cadre.vue.refus.page": "Esta página no está disponible mientras ve la herramienta como otra persona.",
+ "cadre.vue.refus.inconnu": "Esta cuenta no existe.",
+ "cadre.vue.refus.soi": "No puede ver la herramienta como usted mismo.",
+ "cadre.vue.refus.inactif": "La cuenta de {nom} está desactivada. Solo puede ver la herramienta como una persona con una cuenta activa.",
+ "cadre.vue.refus.plus_de_droits": "{nom} tiene más derechos que usted. No puede ver la herramienta como esta persona.",
+ "cadre.vue.terminee": "La vista como otra persona se ha detenido. {motif}",
+ "cadre.vue.terminee_espace": "La vista como otra persona se ha detenido porque ha cambiado de espacio."
 }

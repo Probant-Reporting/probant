@@ -488,5 +488,18 @@
  "choix.phrase.utilisateur.role.validateur": "validator",
  "choix.phrase.typereponse.format.texte": "geschreven tekst",
  "choix.phrase.typereponse.format.tableau": "tabel",
- "cadre.connexion.entreprise.session_fermee": "Uw sessie is beëindigd. Log opnieuw in met uw bedrijfsaccount."
+ "cadre.connexion.entreprise.session_fermee": "Uw sessie is beëindigd. Log opnieuw in met uw bedrijfsaccount.",
+ "cadre.vue.nom": "Bekeken als {nom}",
+ "cadre.vue.region": "Weergave als een andere persoon",
+ "cadre.vue.bandeau": "U bekijkt de tool als <strong>{nom}</strong> ({role}). U ziet wat deze persoon ziet en u kunt niets wijzigen.",
+ "cadre.vue.revenir": "Terug naar mijn account",
+ "cadre.vue.erreur": "U bekijkt de tool als {nom}.",
+ "cadre.vue.refus.ecriture": "U bekijkt de tool als een andere persoon: u kunt niets wijzigen.",
+ "cadre.vue.refus.page": "Deze pagina is niet beschikbaar zolang u de tool als een andere persoon bekijkt.",
+ "cadre.vue.refus.inconnu": "Dit account bestaat niet.",
+ "cadre.vue.refus.soi": "U kunt de tool niet als uzelf bekijken.",
+ "cadre.vue.refus.inactif": "Het account van {nom} is gedeactiveerd. U kunt de tool alleen bekijken als een persoon met een actief account.",
+ "cadre.vue.refus.plus_de_droits": "{nom} heeft meer rechten dan u. U kunt de tool niet als deze persoon bekijken.",
+ "cadre.vue.terminee": "De weergave als een andere persoon is gestopt. {motif}",
+ "cadre.vue.terminee_espace": "De weergave als een andere persoon is gestopt omdat u van ruimte bent gewisseld."
 }

@@ -3520,5 +3520,9 @@
  "admin.ailleurs.ia_eteinte": "Dopo il ripristino, i promemoria automatici, l'assistente IA e gli assistenti (MCP) di questo spazio sono spenti, e le importazioni ed esportazioni in background in attesa vengono fermate. Riaccenderli nella pagina Promemoria e in Impostazioni se servono.",
  "admin.sauvegarde.schema_inattendu": "Il database di questo backup non ha la struttura che questa versione dello strumento si aspetta ({detail}). Lo strumento non lo utilizza.",
  "admin.restauration.erreur.retour": "Il ripristino non è riuscito dopo la sostituzione del database: {erreur} Lo strumento è tornato allo stato precedente al ripristino (backup «{avant}»). I dati sono come prima, ma i token degli assistenti (MCP) di questo spazio non funzionano più: ogni persona ne crea uno nuovo.",
- "admin.restauration.erreur.retour_impossible": "Il ripristino non è riuscito dopo la sostituzione del database: {erreur} Lo strumento non è riuscito a tornare allo stato precedente al ripristino (backup «{avant}»). Contattare il team IT (guida di installazione, «If a restore is interrupted»)."
+ "admin.restauration.erreur.retour_impossible": "Il ripristino non è riuscito dopo la sostituzione del database: {erreur} Lo strumento non è riuscito a tornare allo stato precedente al ripristino (backup «{avant}»). Contattare il team IT (guida di installazione, «If a restore is interrupted»).",
+ "admin.compte.vue.bouton": "Vedi come questa persona",
+ "admin.compte.vue.aide": "Vedi lo strumento esattamente come lo vede {nom}, senza poter modificare nulla. L'inizio e la fine sono registrati nella cronologia.",
+ "admin.journal.action.vue_en_tant_que": "ha iniziato a vedere lo strumento come",
+ "admin.journal.action.fin_vue_en_tant_que": "ha smesso di vedere lo strumento come"
 }

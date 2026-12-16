@@ -104,6 +104,14 @@ Only a space manager can also change the name, the email or the password of anot
 
 In **Administration › Accounts**, the label **Space manager** shows next to the role. To appoint or remove a space manager, open the account and use the box **Administrator or space manager**. Only a space manager sees the button, and only an active administrator of the main space can be appointed. A space manager who is no longer an active administrator of the main space (other role, deactivated account, blocked sign-in) loses the space manager role: the account page asks you to confirm before it saves. The tool always keeps a space manager who can act: it does not let anyone deactivate, change the role of, delete or block the last one, and asks you to appoint another space manager first. You cannot remove this role from yourself. Each change adds a line to the **History**.
 
+## View the tool as another person {#view-as}
+
+To check what a person sees, open their account in **Administration › Accounts** and click **View as this person**. The tool then shows the menus, the pages and the values that this person sees, with their rights. Your language stays the same.
+
+You cannot change anything while you view the tool as another person: the tool refuses every change and records nothing for this person (no sign-in, no preference). **My account** is not available. A banner at the top of each page and the name at the top right show who you see the tool as. Click **Back to my account** to stop. The view also stops when you sign out or change space. The **History** shows when it started and when it stopped.
+
+You can view the tool as any other active account of the space. Only a space manager can view the tool as another space manager.
+
 ## Assign the KPIs {#assign}
 
 Each cell of the grid is one KPI for one organisation. The SPOC is the person who enters it.

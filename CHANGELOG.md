@@ -14,6 +14,14 @@ Each version has the same three parts: `Highlights`, `For IT`, and `Security`. T
   value entered at this level always shows. The file to fill in for an import keeps these rows.
 - If the storage of the files does not answer, the person sees a clear message and the tool saves nothing, not even
   in part (option below).
+- New: **View as this person**, in the page of an account (**Administration › Accounts**). An administrator sees the
+  tool exactly as another person of the space sees it: menus, organizations, KPIs, permissions. Nothing can be changed
+  while viewing. A banner on every page and the name at the top right say whose view it is; **Back to my account**
+  ends it. The log records the start and the end.
+- Data entry panel: the value comes first, then the definition, which is lighter and in smaller text. The frameworks
+  where the KPI appears are at the bottom, under **Appears in**.
+- Filters with a list of choices: clicking the name of a choice now does the same as clicking its circle or its box.
+  Before, it could close the list without choosing.
 
 ### For IT
 

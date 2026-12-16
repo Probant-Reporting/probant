@@ -758,6 +758,7 @@
  "saisie.panneau.rouvrir_brouillon": "Rouvrir la saisie (repasser en brouillon)",
  "saisie.panneau.rouvrir_titre": "Rouvre la saisie sans rien modifier",
  "saisie.panneau.sans_theme": "Sans thème",
+ "saisie.panneau.referentiels": "Présent dans",
  "saisie.panneau.temps_phrase": "{agregation} : la valeur de {periode} s'obtient à partir des périodes saisies dans le référentiel le plus fréquent.",
  "saisie.panneau.valeur": "Valeur",
  "saisie.panneau.valide_par": "par {auteur}<br>le {date} à {heure}",

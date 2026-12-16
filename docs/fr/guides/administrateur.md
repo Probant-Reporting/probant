@@ -105,6 +105,14 @@ Seul un gestionnaire des espaces peut aussi changer le nom, l'e-mail ou le mot d
 
 Dans **Administration › Comptes**, l'étiquette **Gestionnaire des espaces** s'affiche à côté du rôle. Pour nommer ou retirer un gestionnaire des espaces, ouvrez le compte et utilisez l'encadré **Administrateur ou gestionnaire des espaces**. Seul un gestionnaire des espaces voit le bouton, et seul un administrateur actif de l'espace principal peut être nommé. Un gestionnaire des espaces qui n'est plus administrateur actif de l'espace principal (autre rôle, compte désactivé, connexion bloquée) perd ce rôle : la fiche du compte demande une confirmation avant d'enregistrer. L'outil garde toujours un gestionnaire des espaces qui peut agir : personne ne peut désactiver, changer de rôle, supprimer ou bloquer le dernier, et l'outil demande de nommer d'abord un autre gestionnaire des espaces. Vous ne pouvez pas vous retirer ce rôle. Chaque changement ajoute une ligne à l'**Historique**.
 
+## Voir l'outil en tant qu'une autre personne {#view-as}
+
+Pour vérifier ce que voit une personne, ouvrez son compte dans **Administration › Comptes** et cliquez sur **Voir en tant que cette personne**. L'outil montre alors les menus, les pages et les valeurs que voit cette personne, avec ses droits. Votre langue ne change pas.
+
+Vous ne pouvez rien modifier quand vous voyez l'outil en tant qu'une autre personne : l'outil refuse toute modification et ne note rien pour cette personne (ni connexion, ni préférence). **Mon compte** n'est pas disponible. Un bandeau en haut de chaque page et le nom en haut à droite montrent en tant que qui vous voyez l'outil. Cliquez sur **Revenir à mon compte** pour arrêter. La vue s'arrête aussi quand vous vous déconnectez ou changez d'espace. L'**Historique** montre quand elle a commencé et quand elle s'est arrêtée.
+
+Vous pouvez voir l'outil en tant que n'importe quel autre compte actif de l'espace. Seul un gestionnaire des espaces peut voir l'outil en tant qu'un autre gestionnaire des espaces.
+
 ## Attribuer les KPI {#assign}
 
 Chaque cellule de la grille est un KPI pour une organisation. Le SPOC est la personne qui le saisit.

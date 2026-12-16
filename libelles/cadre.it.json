@@ -488,5 +488,18 @@
  "choix.phrase.utilisateur.role.validateur": "validatore",
  "choix.phrase.typereponse.format.texte": "testo scritto",
  "choix.phrase.typereponse.format.tableau": "tabella",
- "cadre.connexion.entreprise.session_fermee": "La sessione è terminata. Accedere di nuovo con l'account aziendale."
+ "cadre.connexion.entreprise.session_fermee": "La sessione è terminata. Accedere di nuovo con l'account aziendale.",
+ "cadre.vue.nom": "Visto come {nom}",
+ "cadre.vue.region": "Vista come un'altra persona",
+ "cadre.vue.bandeau": "Stai vedendo lo strumento come <strong>{nom}</strong> ({role}). Vedi ciò che vede questa persona e non puoi modificare nulla.",
+ "cadre.vue.revenir": "Torna al mio account",
+ "cadre.vue.erreur": "Stai vedendo lo strumento come {nom}.",
+ "cadre.vue.refus.ecriture": "Stai vedendo lo strumento come un'altra persona: non puoi modificare nulla.",
+ "cadre.vue.refus.page": "Questa pagina non è disponibile mentre vedi lo strumento come un'altra persona.",
+ "cadre.vue.refus.inconnu": "Questo account non esiste.",
+ "cadre.vue.refus.soi": "Non puoi vedere lo strumento come te stesso.",
+ "cadre.vue.refus.inactif": "L'account di {nom} è disattivato. Puoi vedere lo strumento solo come una persona con un account attivo.",
+ "cadre.vue.refus.plus_de_droits": "{nom} ha più diritti di te. Non puoi vedere lo strumento come questa persona.",
+ "cadre.vue.terminee": "La vista come un'altra persona si è interrotta. {motif}",
+ "cadre.vue.terminee_espace": "La vista come un'altra persona si è interrotta perché hai cambiato spazio."
 }

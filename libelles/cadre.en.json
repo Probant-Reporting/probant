@@ -488,5 +488,18 @@
  "choix.phrase.utilisateur.role.validateur": "validator",
  "choix.phrase.typereponse.format.texte": "written text",
  "choix.phrase.typereponse.format.tableau": "table",
- "cadre.connexion.entreprise.session_fermee": "Your session has ended. Sign in again with your company account."
+ "cadre.connexion.entreprise.session_fermee": "Your session has ended. Sign in again with your company account.",
+ "cadre.vue.nom": "Viewing as {nom}",
+ "cadre.vue.region": "Viewing as another person",
+ "cadre.vue.bandeau": "You are viewing the tool as <strong>{nom}</strong> ({role}). You see what this person sees, and you cannot change anything.",
+ "cadre.vue.revenir": "Back to my account",
+ "cadre.vue.erreur": "You are viewing the tool as {nom}.",
+ "cadre.vue.refus.ecriture": "You are viewing the tool as another person, so you cannot change anything.",
+ "cadre.vue.refus.page": "This page is not available while you view the tool as another person.",
+ "cadre.vue.refus.inconnu": "This account does not exist.",
+ "cadre.vue.refus.soi": "You cannot view the tool as yourself.",
+ "cadre.vue.refus.inactif": "The account of {nom} is deactivated. You can view the tool only as a person with an active account.",
+ "cadre.vue.refus.plus_de_droits": "{nom} has more rights than you. You cannot view the tool as this person.",
+ "cadre.vue.terminee": "Viewing as another person stopped. {motif}",
+ "cadre.vue.terminee_espace": "Viewing as another person stopped because you changed space."
 }

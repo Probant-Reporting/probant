@@ -758,6 +758,7 @@
  "saisie.panneau.rouvrir_brouillon": "Reabrir a introdução (voltar a rascunho)",
  "saisie.panneau.rouvrir_titre": "Reabre a introdução sem alterar nada",
  "saisie.panneau.sans_theme": "Sem tema",
+ "saisie.panneau.referentiels": "Consta de",
  "saisie.panneau.temps_phrase": "{agregation}: o valor de {periode} obtém-se a partir dos períodos introduzidos no referencial mais frequente.",
  "saisie.panneau.valeur": "Valor",
  "saisie.panneau.valide_par": "por {auteur}<br>em {date} às {heure}",

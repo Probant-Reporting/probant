@@ -235,6 +235,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "collecte.vue_en_tant_que.FinDeVueMiddleware",  # « Voir en tant que » : arrêtée en changeant d'espace (avant « pas d'accès »)
     "collecte.garde_requetes.GardeRequetesMiddleware",  # envoi trop gros sans connexion, octet NUL : refus clair
     "parametres.langues.LangueMiddleware",  # avant la page « pas d'accès » : elle s'affiche dans la langue choisie
     "parametres.pannes.PanneStockageMiddleware",  # disque plein, lecture seule : page claire (503), rien d'enregistré
@@ -244,6 +245,7 @@ MIDDLEWARE = [
     "connexion_entreprise.intergiciels.SessionSelonLaRegleMiddleware",  # session par mot de passe refusée si la règle a changé
     "parametres.mise_en_place.MiseEnPlaceMiddleware",
     "collecte.compte.MotDePasseProvisoireMiddleware",
+    "collecte.vue_en_tant_que.VueEnTantQueMiddleware",  # « Voir en tant que » : la personne vue, en lecture seule stricte
     "collecte.lecture_seule.LectureSeuleMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -264,6 +266,7 @@ TEMPLATES = [
                 "parametres.mise_en_place.contexte",
                 "collecte.contexte.choix_reponse",
                 "collecte.aide.contexte",  # lien « Aide » de la barre du haut
+                "collecte.vue_en_tant_que.contexte",  # « Voir en tant que » : bandeau et nom en haut à droite
                 "collecte.visite_guidee.contexte",  # visite guidée de la première connexion
                 "espaces.contexte_gabarits.espaces",  # sélecteur « Espace » de la barre du haut
             ],

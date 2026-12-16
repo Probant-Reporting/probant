@@ -1,0 +1,8 @@
+{% load collecte %}
+{% comment %}définition du KPI (une rubrique de description par ligne), sous la saisie de la valeur{% endcomment %}
+{% if definition %}
+<details class="definition" open>
+  <summary>{% libelle "saisie.panneau.definition" %}</summary>
+  {% for c, texte in definition %}<p>{% if c.code != categorie_principale %}<strong>{{ c }}.</strong> {% endif %}{{ texte|linebreaksbr }}</p>{% endfor %}
+</details>
+{% endif %}

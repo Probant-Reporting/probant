@@ -102,6 +102,14 @@ Solo un gestor de espacios puede también cambiar el nombre, el correo o la cont
 
 En **Administración › Cuentas**, la etiqueta **Gestor de espacios** aparece junto al rol. Para nombrar o retirar a un gestor de espacios, abra la cuenta y use el recuadro **Administrador o gestor de espacios**. Solo un gestor de espacios ve el botón, y solo se puede nombrar a un administrador activo del espacio principal. Un gestor de espacios que deja de ser administrador activo del espacio principal (otro rol, cuenta desactivada, inicio de sesión bloqueado) pierde este rol: la ficha de la cuenta pide una confirmación antes de guardar. La herramienta siempre conserva un gestor de espacios que puede actuar: nadie puede desactivar, cambiar de rol, eliminar ni bloquear al último, y la herramienta pide nombrar primero a otro gestor de espacios. No puede retirarse este rol. Cada cambio añade una línea al **Historial**.
 
+## Ver la herramienta como otra persona {#view-as}
+
+Para comprobar lo que ve una persona, abra su cuenta en **Administración › Cuentas** y haga clic en **Ver como esta persona**. La herramienta muestra entonces los menús, las páginas y los valores que ve esta persona, con sus derechos. Su idioma no cambia.
+
+No puede modificar nada mientras ve la herramienta como otra persona: la herramienta rechaza cualquier cambio y no anota nada para esta persona (ni inicio de sesión ni preferencia). **Mi cuenta** no está disponible. Un banner en la parte superior de cada página y el nombre arriba a la derecha muestran como quién ve la herramienta. Haga clic en **Volver a mi cuenta** para terminar. La vista también termina cuando cierra la sesión o cambia de espacio. El **Historial** muestra cuándo empezó y cuándo terminó.
+
+Puede ver la herramienta como cualquier otra cuenta activa del espacio. Solo un gestor de espacios puede ver la herramienta como otro gestor de espacios.
+
 ## Asignar los KPI {#assign}
 
 Cada celda de la cuadrícula es un KPI de una organización. El SPOC es la persona que lo captura.

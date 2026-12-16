@@ -36,6 +36,7 @@ from .templatetags.collecte import avec_pourcent
 from .reponses_script import reponse_erreur
 from .views import groupes_campagnes
 from .vues_communes import campagne_affichee, corps_json, exiger_admin, identifiant
+from .vue_en_tant_que import en_vue
 from parametres.rangement import IMPORTS
 
 EXTENSIONS = (".xlsx", ".xlsm", ".csv", ".txt")
@@ -614,7 +615,7 @@ def _contexte_tache(request, t):
     if _surveiller(t).active:
         return {"tache": t, "tache_active": True, "avancement": _avancement(t)}
     r = t.resultat or {}
-    if not t.vu:
+    if not t.vu and not en_vue():  # « Voir en tant que » : rien n'est noté pour la personne vue
         TacheImport.objects.filter(pk=t.pk).update(vu=True)
     ctx = {"tache": t, "info": {"nom": t.nom_fichier}}
     if "comptes" not in r:  # arrêtée avant le début, interrompue, échec : rien d'autre à montrer
@@ -820,7 +821,8 @@ def export_fichier(request, pk):
         EAP.expirer(t, "droits")
         messages.error(request, libelle("suivi.echanges.msg.export_fond_droits"))
         return redirect("collecte:echanges")
-    TacheExport.objects.filter(pk=t.pk).update(telecharge_le=timezone.now())
+    if not en_vue():  # « Voir en tant que » : le fichier se lit, rien n'est noté pour la personne vue
+        TacheExport.objects.filter(pk=t.pk).update(telecharge_le=timezone.now())
     type_ = "text/csv; charset=utf-8" if t.nom_fichier.endswith(".csv") else \
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     r = FileResponse(default_storage.open(t.chemin, "rb"), content_type=type_)

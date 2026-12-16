@@ -758,6 +758,7 @@
  "saisie.panneau.rouvrir_brouillon": "Reabrir la captura (volver a borrador)",
  "saisie.panneau.rouvrir_titre": "Reabre la captura sin modificar nada",
  "saisie.panneau.sans_theme": "Sin tema",
+ "saisie.panneau.referentiels": "Aparece en",
  "saisie.panneau.temps_phrase": "{agregation}: el valor de {periode} se obtiene a partir de los periodos capturados en el marco de referencia más frecuente.",
  "saisie.panneau.valeur": "Valor",
  "saisie.panneau.valide_par": "por {auteur}<br>el {date} a las {heure}",

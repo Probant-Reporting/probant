@@ -52,6 +52,7 @@ from . import exports as E
 from . import imports_arriere_plan as AP
 from . import lecture_seule as LS
 from .models import TacheExport
+from .vue_en_tant_que import en_vue
 
 journal = logging.getLogger("collecte.exports")
 
@@ -154,6 +155,8 @@ def retirer_droits_changes(utilisateur, taches):
 
 
 def marquer_vues(taches):
+    if en_vue():  # « Voir en tant que » : rien n'est noté pour la personne vue
+        return
     pks = [t.pk for t in taches if t.statut in TacheExport.FINIES_A_MONTRER and not t.vu]
     if pks:
         TacheExport.objects.filter(pk__in=pks).update(vu=True)
@@ -196,6 +199,8 @@ def lancer(code=None):
 
 
 def demarrer_fil(code):
+    if en_vue():  # « Voir en tant que » : jamais de fil de fond (la garde des écritures ne couvre que la requête)
+        return
     with _verrou:
         f = _fils.get(code)
         if f is not None and f.is_alive():
@@ -386,7 +391,10 @@ def _effacer(chemin):
 
 
 def expirer(t, erreur=""):
-    """Fichier effacé, tâche « expirée » (plus montrée) : durée passée, ou droits changés (``erreur`` = « droits »)."""
+    """Fichier effacé, tâche « expirée » (plus montrée) : durée passée, ou droits changés (``erreur`` = « droits »).
+    Pendant une vue « en tant que » : rien n'est effacé ni écrit (le fichier reste refusé par la page)."""
+    if en_vue():
+        return
     if TacheExport.objects.filter(pk=t.pk, statut=T.PRET).update(statut=T.EXPIRE, erreur=erreur):
         _effacer(t.chemin)
         if erreur:
@@ -411,7 +419,10 @@ def expirer_fichiers_absents():
 # ---------------------------------------------------------------- tâches abandonnées, ménage
 def entretien(menage=False):
     """Tâches « en cours » sans signe de vie depuis ``PERIME`` secondes : reprises une fois, sinon « interrompues ».
-    ``menage`` : fichiers expirés et fichiers sans tâche effacés, vieilles tâches supprimées."""
+    ``menage`` : fichiers expirés et fichiers sans tâche effacés, vieilles tâches supprimées. Rien pendant une vue
+    « en tant que » (le planificateur ou la prochaine page hors vue s'en charge)."""
+    if en_vue():
+        return
     maintenant = timezone.now()
     limite = maintenant - datetime.timedelta(seconds=PERIME)
     for t in TacheExport.objects.filter(statut=T.EN_COURS, battement__lt=limite):

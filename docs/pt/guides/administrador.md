@@ -102,6 +102,14 @@ Só um gestor de espaços pode também alterar o nome, o email ou a palavra-pass
 
 Em **Administração › Contas**, a etiqueta **Gestor de espaços** aparece ao lado da função. Para nomear ou retirar um gestor de espaços, abra a conta e use a caixa **Administrador ou gestor de espaços**. Só um gestor de espaços vê o botão, e só se pode nomear um administrador ativo do espaço principal. Um gestor de espaços que deixa de ser administrador ativo do espaço principal (outra função, conta desativada, início de sessão bloqueado) perde esta função: a ficha da conta pede uma confirmação antes de guardar. A ferramenta mantém sempre um gestor de espaços que pode agir: ninguém pode desativar, mudar a função, eliminar ou bloquear o último, e a ferramenta pede para nomear primeiro outro gestor de espaços. Não pode retirar esta função a si próprio. Cada alteração acrescenta uma linha ao **Histórico**.
 
+## Ver a ferramenta como outra pessoa {#view-as}
+
+Para verificar o que uma pessoa vê, abra a conta dela em **Administração › Contas** e clique em **Ver como esta pessoa**. A ferramenta mostra então os menus, as páginas e os valores que esta pessoa vê, com os direitos dela. O seu idioma não muda.
+
+Enquanto vê a ferramenta como outra pessoa, não pode alterar nada: a ferramenta recusa qualquer alteração e não regista nada para esta pessoa (nem início de sessão, nem preferência). **A minha conta** não está disponível. Uma faixa no topo de cada página e o nome no canto superior direito mostram como quem vê a ferramenta. Clique em **Voltar à minha conta** para terminar. A vista também termina quando termina a sessão ou muda de espaço. O **Histórico** mostra quando começou e quando terminou.
+
+Pode ver a ferramenta como qualquer outra conta ativa do espaço. Só um gestor de espaços pode ver a ferramenta como outro gestor de espaços.
+
 ## Atribuir os KPI {#assign}
 
 Cada célula da grelha é um KPI de uma organização. O SPOC (ponto de contacto) é a pessoa que o introduz.

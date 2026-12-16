@@ -27,7 +27,7 @@ ZONES = {
         "collecte/templates/collecte/saisie.html", "collecte/templates/collecte/pour_moi.html",
         "collecte/templates/collecte/aucune_campagne.html", "collecte/templates/collecte/cellule.html",
         "collecte/templates/collecte/kpi_fiche.html", "collecte/templates/collecte/_kpi_fiche.html",
-        "collecte/templates/collecte/_panneau.html", "collecte/templates/collecte/_saisie_texte.html", "collecte/templates/collecte/_saisie_tableau.html", "collecte/templates/collecte/_saisie_tableau_ligne.html", "collecte/rendu_ligne.py",
+        "collecte/templates/collecte/_panneau.html", "collecte/templates/collecte/_definition_panneau.html", "collecte/templates/collecte/_saisie_texte.html", "collecte/templates/collecte/_saisie_tableau.html", "collecte/templates/collecte/_saisie_tableau_ligne.html", "collecte/rendu_ligne.py",
         "collecte/templates/collecte/_forcage.html", "collecte/templates/collecte/forcages.html",
         "collecte/templates/collecte/_sections.html", "collecte/templates/collecte/_sections_corps.html", "collecte/templates/collecte/_vide.html",
         "collecte/templates/collecte/_pour_moi_reste.html",

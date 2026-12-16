@@ -102,6 +102,14 @@ Nur die Bereichsverwaltung kann auch den Namen, die E-Mail-Adresse oder das Pass
 
 In **Administration › Konten** steht die Kennzeichnung **Bereichsverwaltung** neben der Rolle. Um jemanden zur Bereichsverwaltung zu ernennen oder daraus zu entfernen, öffnen Sie das Konto und verwenden Sie den Kasten **Administrator oder Bereichsverwaltung**. Nur die Bereichsverwaltung sieht die Schaltfläche, und nur ein aktiver Administrator des Hauptbereichs kann ernannt werden. Wer kein aktiver Administrator des Hauptbereichs mehr ist (andere Rolle, deaktiviertes Konto, gesperrte Anmeldung), verliert die Rolle in der Bereichsverwaltung: Die Kontoseite fragt vor dem Speichern nach einer Bestätigung. Das Tool behält immer eine Person der Bereichsverwaltung, die handeln kann: Niemand kann die letzte deaktivieren, ihre Rolle ändern, sie löschen oder sperren, und das Tool bittet, zuerst eine andere Person zu ernennen. Sie können sich diese Rolle nicht selbst entziehen. Jede Änderung fügt dem **Verlauf** eine Zeile hinzu.
 
+## Das Tool als andere Person sehen {#view-as}
+
+Um zu prüfen, was eine Person sieht, öffnen Sie ihr Konto unter **Administration › Konten** und klicken Sie auf **Als diese Person ansehen**. Das Tool zeigt dann die Menüs, die Seiten und die Werte, die diese Person sieht, mit ihren Rechten. Ihre Sprache bleibt gleich.
+
+Solange Sie das Tool als andere Person sehen, können Sie nichts ändern: Das Tool lehnt jede Änderung ab und vermerkt nichts für diese Person (keine Anmeldung, keine Einstellung). **Mein Konto** ist nicht verfügbar. Ein Banner oben auf jeder Seite und der Name oben rechts zeigen, als wen Sie das Tool sehen. Klicken Sie auf **Zurück zu meinem Konto**, um die Ansicht zu beenden. Die Ansicht endet auch, wenn Sie sich abmelden oder den Bereich wechseln. Der **Verlauf** zeigt, wann sie begonnen und wann sie geendet hat.
+
+Sie können das Tool als jedes andere aktive Konto des Bereichs sehen. Nur eine Bereichsverwaltung kann das Tool als andere Bereichsverwaltung sehen.
+
 ## Die KPIs zuweisen {#assign}
 
 Jede Zelle des Rasters ist ein KPI für eine Organisation. Die Ansprechperson (SPOC) ist die Person, die ihn erfasst.
