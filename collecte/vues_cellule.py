@@ -123,8 +123,12 @@ def cellule(request, campagne_id, kpi_id, org_id):
                 except OSError as x:  # disque plein, dossier en lecture seule : rien n'est enregistré, l'IT est prévenue
                     import logging
 
+                    from espaces.stockage import ErreurStockage
+
                     logging.getLogger("reporting.fichiers").error("Evidence file not saved: %s", x)
-                    raise ValidationError(libelle("saisie.erreur.preuve_non_enregistree")) from x
+                    cle = ("saisie.erreur.preuve_non_enregistree" if not isinstance(x, ErreurStockage)
+                           else "saisie.erreur.preuve_s3_refus" if x.refus else "saisie.erreur.preuve_s3")
+                    raise ValidationError(libelle(cle)) from x
                 succes = libelle("saisie.cellule.msg.preuve_deposee")
             elif action in ACTIONS_FORCAGE:
                 succes = _forcage(request, campagne, kpi, org, action)

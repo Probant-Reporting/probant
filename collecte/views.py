@@ -360,6 +360,8 @@ def saisie(request):
     memoriser_session(request, "calc", "1" if calculees else "0")
     plan = Plan(campagne.referentiel)
     lignes = S.lignes(request.user, campagne, org=org, calculees=calculees, plan=plan)
+    if not calculees:  # « Consolidé · saisissable » : un total, montré avec les calculés ; une valeur « Saisi ici » reste
+        lignes = [l for l in lignes if not l.au_dessus or l.saisie_ici]
     return render(request, "collecte/saisie.html", {
         **_contexte_liste(request, campagne, lignes, etat, org), "orgs": orgs, "org": org, "sections": _par_theme(lignes, plan),
         "voit_calc": voit_calc, "calculees": calculees, "page": "saisie",

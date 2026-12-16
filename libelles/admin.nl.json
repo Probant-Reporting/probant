@@ -1882,6 +1882,7 @@
  "admin.sauvegarde.transaction": "Back-up niet mogelijk tijdens een lopende transactie.",
  "admin.sauvegarde.base_abimee": "De database is beschadigd, dus de tool heeft de back-up geweigerd. De goede archieven blijven bewaard. IT moet de laatste goede back-up herstellen (docs/installation.md, “Troubleshooting”). Detail: {detail}",
  "admin.sauvegarde.disque_plein": "Niet genoeg schijfruimte om de back-up te schrijven in {dossier} ({libre} vrij). De tool heeft niets bewaard. IT moet schijfruimte vrijmaken (oude archieven elders kopiëren of een grotere schijf gebruiken).",
+ "admin.sauvegarde.s3": "De tool kan de S3-opslag van de bestanden niet gebruiken (geen antwoord, toegang geweigerd of map van een andere installatie). Er is niets bewaard en niets gewijzigd. Waarschuw uw IT-team: het serverlogboek geeft de oorzaak.",
  "admin.sauvegarde.disque_plein_restauration": "Niet genoeg schijfruimte om het archief uit te pakken ({libre} vrij). Het herstel is geannuleerd en er is niets gewijzigd. Neem contact op met uw IT-team.",
  "admin.sauvegarde.restauration_en_cours": "Er is al een herstel bezig of het is onderbroken. De tool rondt het af bij de volgende herstart (IT: “docker compose restart web”).",
  "admin.sauvegarde.version_recente": "Back-up gemaakt met een recentere versie van de tool ({version}): werk de tool bij voordat u haar herstelt.",
@@ -2728,6 +2729,14 @@
  "admin.sante.fichiers.bon": "De tool kan bewijsstukken en de andere bestanden opslaan.",
  "admin.sante.fichiers.panne": "De tool kan geen bestanden opslaan: niemand kan bewijsstukken toevoegen.",
  "admin.sante.fichiers.panne_quoi": "Waarschuw uw IT-team: de tool moet in zijn gegevensmap kunnen schrijven.",
+ "admin.sante.fichiers.s3": "De tool bewaart zijn bestanden (bewijsstukken, logo, imports, exports) in de S3-opslag die IT heeft ingesteld.",
+ "admin.sante.fichiers.s3_panne": "De bestandsopslag (S3) antwoordt niet of weigert de verzoeken: niemand kan bewijsstukken toevoegen of openen, en de back-ups mislukken.",
+ "admin.sante.fichiers.s3_panne_quoi": "Waarschuw uw IT-team: de S3-opslag moet antwoorden, met de toegang die voor de tool is ingesteld (instellingen FILES_S3_*).",
+ "admin.sante.fichiers.restes": {
+  "one": "1 bestand (bewijsstuk of logo) staat nog in de gegevensmap, maar de tool leest zijn bestanden nu uit de S3-opslag: hij vindt het niet meer.",
+  "other": "{n} bestanden (bewijsstukken, logo) staan nog in de gegevensmap, maar de tool leest zijn bestanden nu uit de S3-opslag: hij vindt ze niet meer."
+ },
+ "admin.sante.fichiers.restes_quoi": "Waarschuw uw IT-team: kopieer deze bestanden met dezelfde mappen naar de S3-opslag (installatiehandleiding, ‘Store the files in S3’) en verwijder ze daarna uit de gegevensmap.",
  "admin.sante.sauvegarde.titre": "Laatste back-up",
  "admin.sante.sauvegarde.aucune": "Deze ruimte heeft nog geen back-up.",
  "admin.sante.sauvegarde.aucune_quoi": "Maak nu een back-up in Hosting.",

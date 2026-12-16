@@ -165,7 +165,7 @@ class ConstatsTests(DossierAlertes, EspacesTestCase):
         self.assertEqual(ligne("taches")["alerte"], "controle_retard")
 
     def test_restauration_interrompue_n_alerte_pas(self):
-        with mock.patch.object(SV, "restauration_en_cours", return_value=True):
+        with mock.patch.object(SV, "restauration_en_cours", return_value={"archive": "backup-20261216-000000-manuelle.zip"}):
             x = ligne("base")
         self.assertEqual((x["etat"], x["alerte"]), (SI.A_REGARDER, ""))  # se termine seule en une minute
 

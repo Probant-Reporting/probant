@@ -54,6 +54,8 @@
  "cadre.erreur.500.titre": "Erreur du serveur",
  "cadre.erreur.503.stockage.texte": "Le serveur ne peut plus rien enregistrer (disque plein ou protégé en écriture). L'outil n'a pas enregistré votre dernière action, même en partie. Prévenez l'administrateur de l'outil. Une fois de la place libérée, recommencez.",
  "cadre.erreur.503.stockage.titre": "Enregistrement impossible pour l'instant",
+ "cadre.erreur.503.s3.titre": "Fichiers inaccessibles pour l'instant",
+ "cadre.erreur.503.s3.texte": "L'outil ne joint pas le stockage qui garde ses fichiers (preuves, logo, imports, exports). Il n'a pas enregistré votre dernière action, même en partie. Réessayez dans quelques minutes. Si le problème continue, prévenez l'administrateur de l'outil.",
  "cadre.erreur.accueil": "Revenir à l'accueil",
  "cadre.erreur.code": "Erreur {code}",
  "cadre.evitement": "Aller au contenu",

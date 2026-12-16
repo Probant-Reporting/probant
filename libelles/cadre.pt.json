@@ -54,6 +54,8 @@
  "cadre.erreur.500.titre": "Erro do servidor",
  "cadre.erreur.503.stockage.texte": "O servidor já não consegue guardar nada (disco cheio ou protegido contra escrita). A ferramenta não guardou a sua última ação, nem sequer em parte. Avise o administrador da ferramenta. Quando houver espaço livre, tente novamente.",
  "cadre.erreur.503.stockage.titre": "De momento não é possível guardar",
+ "cadre.erreur.503.s3.titre": "De momento não é possível aceder aos ficheiros",
+ "cadre.erreur.503.s3.texte": "A ferramenta não consegue aceder ao armazenamento dos seus ficheiros (comprovativos, logótipo, importações, exportações). Não guardou a sua última ação, nem em parte. Tente novamente dentro de alguns minutos. Se o problema continuar, avise o administrador da ferramenta.",
  "cadre.erreur.accueil": "Voltar à página inicial",
  "cadre.erreur.code": "Erro {code}",
  "cadre.evitement": "Ir para o conteúdo",

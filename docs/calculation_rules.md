@@ -68,6 +68,8 @@ enters the value above the granularity (for example, for a country):
 - The organisations below are no longer expected (completion rate, reminders). You can still enter their values.
 - If their complete sum differs from the value by more than 0.5%, a "Variance with the detail" alert appears.
 - If you clear the value, the calculated total comes back.
+- In **Data entry**, the row appears with **Display › Show calculated and consolidated KPIs**. A row with a value
+  entered at this level always appears.
 
 ## 3. Formulas
 

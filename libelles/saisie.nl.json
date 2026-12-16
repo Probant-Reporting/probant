@@ -298,6 +298,8 @@
  "saisie.erreur.alerte_inconnue": "Onbekende melding.",
  "saisie.erreur.choisir_fichier": "Kies een bestand.",
  "saisie.erreur.preuve_non_enregistree": "De tool kan het bewijsbestand niet op de server opslaan (schijf vol of beveiligde map). Er is niets gewijzigd. Meld dit aan de beheerder van de tool.",
+ "saisie.erreur.preuve_s3": "De tool kan de bestandsopslag nu niet bereiken. Het bewijsbestand is niet opgeslagen en er is niets gewijzigd. Probeer het over een paar minuten opnieuw. Blijft het probleem bestaan, meld het dan aan de beheerder van de tool.",
+ "saisie.erreur.preuve_s3_refus": "De bestandsopslag heeft geweigerd het bewijsbestand op te slaan, en er is niets gewijzigd. Meld dit aan de beheerder van de tool: IT moet de toegang tot de opslag controleren.",
  "saisie.erreur.justifier_interdit": "U kunt deze melding niet motiveren.",
  "saisie.erreur.preuve_hors_perimetre": "Dit bewijsstuk valt buiten uw bereik.",
  "saisie.erreur.referentiel_hors_perimetre": "Dit kader gaat u niet aan.",

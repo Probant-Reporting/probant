@@ -1882,6 +1882,7 @@
  "admin.sauvegarde.transaction": "Sicherung während einer laufenden Transaktion nicht möglich.",
  "admin.sauvegarde.base_abimee": "Die Datenbank ist beschädigt, daher hat das Tool die Sicherung abgelehnt. Die guten Archive bleiben erhalten. Die IT muss die letzte gute Sicherung wiederherstellen (docs/installation.md, „Troubleshooting“). Detail: {detail}",
  "admin.sauvegarde.disque_plein": "Nicht genug Speicherplatz, um die Sicherung in {dossier} zu schreiben ({libre} frei). Das Tool hat nichts behalten. Die IT muss Speicherplatz freigeben (alte Archive anderswohin kopieren oder einen größeren Datenträger verwenden).",
+ "admin.sauvegarde.s3": "Das Tool kann den S3-Speicher der Dateien nicht verwenden (keine Antwort, Zugriff verweigert oder Ordner einer anderen Installation). Es hat nichts behalten und nichts geändert. Informieren Sie Ihre IT: Das Serverprotokoll nennt die Ursache.",
  "admin.sauvegarde.disque_plein_restauration": "Nicht genug Speicherplatz, um das Archiv zu entpacken ({libre} frei). Die Wiederherstellung wird abgebrochen und es hat sich nichts geändert. Wenden Sie sich an Ihre IT.",
  "admin.sauvegarde.restauration_en_cours": "Eine Wiederherstellung läuft bereits oder wurde unterbrochen. Das Tool schließt sie bei seinem nächsten Neustart ab (IT: „docker compose restart web“).",
  "admin.sauvegarde.version_recente": "Sicherung mit einer neueren Version des Tools erstellt ({version}): Aktualisieren Sie das Tool, bevor Sie sie wiederherstellen.",
@@ -2728,6 +2729,14 @@
  "admin.sante.fichiers.bon": "Das Tool kann Nachweise und die anderen Dateien speichern.",
  "admin.sante.fichiers.panne": "Das Tool kann keine Dateien speichern: Niemand kann Nachweise hinzufügen.",
  "admin.sante.fichiers.panne_quoi": "Informieren Sie Ihre IT: Das Tool muss in seinen Datenordner schreiben können.",
+ "admin.sante.fichiers.s3": "Das Tool speichert seine Dateien (Nachweise, Logo, Importe, Exporte) im S3-Speicher, den die IT eingerichtet hat.",
+ "admin.sante.fichiers.s3_panne": "Der Dateispeicher (S3) antwortet nicht oder lehnt die Anfragen ab: Niemand kann Nachweise hinzufügen oder öffnen, und die Sicherungen schlagen fehl.",
+ "admin.sante.fichiers.s3_panne_quoi": "Informieren Sie Ihre IT: Der S3-Speicher muss antworten, mit den für das Tool eingerichteten Zugriffen (Einstellungen FILES_S3_*).",
+ "admin.sante.fichiers.restes": {
+  "one": "1 Datei (Nachweis oder Logo) liegt noch im Datenordner, aber das Tool liest seine Dateien jetzt aus dem S3-Speicher: Es findet sie nicht mehr.",
+  "other": "{n} Dateien (Nachweise, Logo) liegen noch im Datenordner, aber das Tool liest seine Dateien jetzt aus dem S3-Speicher: Es findet sie nicht mehr."
+ },
+ "admin.sante.fichiers.restes_quoi": "Informieren Sie Ihre IT: Diese Dateien mit denselben Ordnern in den S3-Speicher kopieren (Installationsanleitung, „Store the files in S3“) und dann aus dem Datenordner löschen.",
  "admin.sante.sauvegarde.titre": "Letzte Sicherung",
  "admin.sante.sauvegarde.aucune": "Dieser Bereich hat noch keine Sicherung.",
  "admin.sante.sauvegarde.aucune_quoi": "Erstellen Sie jetzt eine Sicherung unter Hosting.",

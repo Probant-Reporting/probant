@@ -220,3 +220,17 @@ class EtatCopie(models.Model):
 
     def __str__(self):
         return f"{len(self.copiees or {})} copied"
+
+
+class CacheConnexion(models.Model):
+    """Table du cache « connexion » (``CACHES["connexion"]``, cache en base de Django) : compteurs des essais de
+    connexion manqués (``referentiel/connexion.py``) et état de la connexion d'entreprise, dans le registre commun,
+    partagés par tous les exemplaires de l'outil et gardés quand le dossier des données est jeté (redéploiement). Colonnes
+    imposées par Django (``createcachetable``) ; créée par cette migration, jamais sauvegardée (hors ``MODELES_REGISTRE``)."""
+    cache_key = models.CharField(max_length=255, primary_key=True)
+    value = models.TextField()
+    expires = models.DateTimeField(db_index=True)
+
+    class Meta:
+        db_table = "probant_sign_in_attempts"
+        verbose_name = "compteur de connexion"

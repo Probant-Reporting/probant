@@ -1882,6 +1882,7 @@
  "admin.sauvegarde.transaction": "Backup not possible during a transaction in progress.",
  "admin.sauvegarde.base_abimee": "The database is damaged, so the tool refused the backup. The good archives are kept. IT must restore the last good backup (docs/installation.md, “Troubleshooting”). Detail: {detail}",
  "admin.sauvegarde.disque_plein": "Not enough disk space to write the backup in {dossier} ({libre} free). The tool kept nothing. IT must free some disk space (copy old archives elsewhere, or use a larger disk).",
+ "admin.sauvegarde.s3": "The tool cannot use the S3 storage of the files (no answer, access refused, or a folder that belongs to another installation). It kept nothing and changed nothing. Tell your IT team: the server log gives the cause.",
  "admin.sauvegarde.disque_plein_restauration": "Not enough disk space to extract the archive ({libre} free). The restore is cancelled and nothing has changed. Contact your IT team.",
  "admin.sauvegarde.restauration_en_cours": "A restore is already in progress, or was interrupted. The tool finishes it at its next restart (IT: “docker compose restart web”).",
  "admin.sauvegarde.version_recente": "Backup made with a more recent version of the tool ({version}): update the tool before restoring it.",
@@ -2728,6 +2729,14 @@
  "admin.sante.fichiers.bon": "The tool can save evidence and the other files.",
  "admin.sante.fichiers.panne": "The tool cannot save files: nobody can add evidence.",
  "admin.sante.fichiers.panne_quoi": "Tell your IT team: the tool must be able to write in its data folder.",
+ "admin.sante.fichiers.s3": "The tool keeps its files (evidence, logo, imports, exports) in the S3 storage set up by IT.",
+ "admin.sante.fichiers.s3_panne": "The storage of the files (S3) does not answer or refuses the requests: nobody can add or open evidence, and the backups fail.",
+ "admin.sante.fichiers.s3_panne_quoi": "Tell your IT team: the S3 storage must answer, with the access set for the tool (FILES_S3_* settings).",
+ "admin.sante.fichiers.restes": {
+  "one": "1 file (evidence or logo) is still in the data folder, but the tool now reads its files from the S3 storage: it no longer finds this file.",
+  "other": "{n} files (evidence, logo) are still in the data folder, but the tool now reads its files from the S3 storage: it no longer finds these files."
+ },
+ "admin.sante.fichiers.restes_quoi": "Tell your IT team: copy these files to the S3 storage with the same folders (installation guide, \"Store the files in S3\"), then delete them from the data folder.",
  "admin.sante.sauvegarde.titre": "Last backup",
  "admin.sante.sauvegarde.aucune": "There is no backup of this space yet.",
  "admin.sante.sauvegarde.aucune_quoi": "Make a backup now in Hosting.",

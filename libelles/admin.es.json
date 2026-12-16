@@ -1882,6 +1882,7 @@
  "admin.sauvegarde.transaction": "Copia de seguridad imposible durante una transacción en curso.",
  "admin.sauvegarde.base_abimee": "La base de datos está dañada, así que la herramienta ha rechazado la copia de seguridad. Se conservan los archivos buenos. El equipo de TI debe restaurar la última copia buena (docs/installation.md, «Troubleshooting»). Detalle: {detail}",
  "admin.sauvegarde.disque_plein": "No queda espacio suficiente en el disco para guardar la copia en {dossier} ({libre} libres). La herramienta no ha conservado nada. El equipo de TI debe liberar espacio (copiar los archivos antiguos en otro lugar o usar un disco más grande).",
+ "admin.sauvegarde.s3": "La herramienta no puede usar el almacenamiento S3 de los archivos (sin respuesta, acceso denegado o carpeta de otra instalación). No ha conservado ni cambiado nada. Avise a su equipo de TI: el registro del servidor indica la causa.",
  "admin.sauvegarde.disque_plein_restauration": "No queda espacio suficiente en el disco para extraer el archivo ({libre} libres). La restauración se ha cancelado y no ha cambiado nada. Póngase en contacto con su equipo de TI.",
  "admin.sauvegarde.restauration_en_cours": "Ya hay una restauración en curso, o se interrumpió. La herramienta la termina en su próximo reinicio (TI: «docker compose restart web»).",
  "admin.sauvegarde.version_recente": "Copia de seguridad realizada con una versión más reciente de la herramienta ({version}): actualice la herramienta antes de restaurarla.",
@@ -2728,6 +2729,14 @@
  "admin.sante.fichiers.bon": "La herramienta puede guardar los justificantes y los demás archivos.",
  "admin.sante.fichiers.panne": "La herramienta no puede guardar archivos: nadie puede añadir justificantes.",
  "admin.sante.fichiers.panne_quoi": "Avise a su equipo de TI: la herramienta debe poder escribir en su carpeta de datos.",
+ "admin.sante.fichiers.s3": "La herramienta guarda sus archivos (justificantes, logotipo, importaciones, exportaciones) en el almacenamiento S3 configurado por TI.",
+ "admin.sante.fichiers.s3_panne": "El almacenamiento de archivos (S3) no responde o rechaza las solicitudes: nadie puede añadir ni abrir justificantes, y las copias de seguridad fallan.",
+ "admin.sante.fichiers.s3_panne_quoi": "Avise a su equipo de TI: el almacenamiento S3 debe responder, con los accesos configurados para la herramienta (ajustes FILES_S3_*).",
+ "admin.sante.fichiers.restes": {
+  "one": "1 archivo (justificante o logotipo) sigue en la carpeta de datos, pero la herramienta ahora lee sus archivos en el almacenamiento S3: ya no lo encuentra.",
+  "other": "{n} archivos (justificantes, logotipo) siguen en la carpeta de datos, pero la herramienta ahora lee sus archivos en el almacenamiento S3: ya no los encuentra."
+ },
+ "admin.sante.fichiers.restes_quoi": "Avise a su equipo de TI: debe copiar estos archivos en el almacenamiento S3 con las mismas carpetas (guía de instalación, «Store the files in S3») y luego borrarlos de la carpeta de datos.",
  "admin.sante.sauvegarde.titre": "Última copia de seguridad",
  "admin.sante.sauvegarde.aucune": "Este espacio todavía no tiene ninguna copia de seguridad.",
  "admin.sante.sauvegarde.aucune_quoi": "Haga una copia de seguridad ahora en Alojamiento.",

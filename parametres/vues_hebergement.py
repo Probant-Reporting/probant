@@ -34,6 +34,7 @@ from collecte.saisie import campagne_courante
 
 from . import envoi_emails as EE
 from . import sauvegardes as SV
+from . import sauvegardes_s3 as S3
 from . import libelles as LB
 from .libelles import libelle
 from .models import Instance
@@ -143,7 +144,17 @@ def alertes_structurees(codes, chemins=True):
         try:
             if SV.base_abimee(code):
                 alertes.append(("base_abimee", code, f"damaged database{nom}: restore the last good backup"))
-            if SV.restauration_en_cours(code):
+            e = SV.restauration_en_cours(code, recent=5)  # stockage S3 : relu au plus toutes les 5 secondes
+            e = e if isinstance(e, dict) else ({"archive": ""} if e else None)  # ancien contrat (vrai / faux) toléré
+            if e and e.get("illisible"):
+                alertes.append(("restauration", code, f"restore marker unreadable in the S3 storage{nom}: state unknown"))
+            elif e and e.get("invalide"):
+                alertes.append(("restauration", code, f"restore marker without a valid signature{nom}: not resumed, "
+                                                      "check the backups folder"))
+            elif e and S3.actif():  # plusieurs exemplaires : pas « en une minute »
+                alertes.append(("restauration", code, f"interrupted restore{nom}, or in progress on another copy: the "
+                                                      "tool finishes it by itself once abandoned (scheduler, or next start)"))
+            elif e:
                 alertes.append(("restauration", code,
                                 f"interrupted restore{nom}: finished automatically within a minute, or at the next start"))
         except (OSError, ValueError):
@@ -196,6 +207,14 @@ def _sante_bases(seulement=None):
             stockage = "not writable" if code == ESP.PRINCIPAL else f"not writable (space {code})"
     if not os.access(settings.DOSSIER_DONNEES, os.W_OK):
         stockage = "not writable (data folder)"
+    from espaces import stockage as ST
+
+    if stockage == "ok" and ST.s3_actif():  # fichiers dans S3 : le seau doit répondre (une requête, cause sans secret)
+        try:
+            with ESP.activer(ESP.PRINCIPAL):
+                ST.stockage().exists(".probant-health-check")
+        except OSError as e:
+            stockage = f"S3 file storage unreachable ({getattr(e, 'code', type(e).__name__)})"
     return base, stockage, codes
 
 
@@ -768,7 +787,7 @@ def hebergement(request):
         "messages_haut": [m for m in tous if m not in messages_emails and m not in messages_maj_auto],
         "maj_auto": maj_auto, "form_maj_auto": form_maj_auto, "messages_maj_auto": messages_maj_auto,
         "contenu": [libelle(c) for c in CONTENU], "hors_contenu": [libelle(c) for c in HORS_CONTENU],
-        "dossier_sauvegardes": str(SV.dossier()) if detail else "", "docker": os.environ.get("DANS_DOCKER") == "1",
+        "dossier_sauvegardes": SV.emplacement() if detail else "", "docker": os.environ.get("DANS_DOCKER") == "1",
         "controle": controle, "copie": _copie(ecrire), "gestionnaire": ecrire,
     })
 

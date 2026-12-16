@@ -208,7 +208,7 @@ class ClientS3:
             return encoder(self.racine, garder_slash=True) if self.racine else "/"
         return encoder(f"{self.racine}/{self.base}{rel}", garder_slash=True)
 
-    def _une_fois(self, methode, chemin, params, corps, entetes_sup, lire_max):
+    def _une_fois(self, methode, chemin, params, corps, entetes_sup, lire_max, vers=None):
         quand = datetime.datetime.now(datetime.timezone.utc)
         empreinte = hashlib.sha256(corps).hexdigest() if corps else VIDE
         entetes = {"host": self.entete_hote, "x-amz-date": quand.strftime("%Y%m%dT%H%M%SZ"),
@@ -226,6 +226,7 @@ class ClientS3:
             self._conn.request(methode, url, body=corps or None, headers=envoyes)
             rep = self._conn.getresponse()
             morceaux, taille = [], 0
+            ecrire = vers is not None and 200 <= rep.status < 300  # lecture d'un objet : copiée au fil de l'eau
             while True:
                 bloc = rep.read(65536)
                 if not bloc:
@@ -234,7 +235,10 @@ class ClientS3:
                 if taille > lire_max:
                     self.fermer()
                     raise ErreurCopie("service", "response too large")
-                morceaux.append(bloc)
+                if ecrire:
+                    vers.write(bloc)
+                else:
+                    morceaux.append(bloc)
             if rep.getheader("Connection", "").lower() == "close":
                 self.fermer()
             return rep.status, {k.lower(): v for k, v in rep.getheaders()}, b"".join(morceaux)
@@ -243,7 +247,7 @@ class ClientS3:
             raise
 
     def _envoyer(self, methode, rel=None, params=(), corps=b"", entetes=None, operation="ecrire", attendus=(200,),
-                 absents=(), lire_max=REPONSE_MAX):
+                 absents=(), lire_max=REPONSE_MAX, vers=None):
         """(statut, en-têtes, corps) ; nouveaux essais bornés sur une erreur réseau ou un service momentanément
         indisponible ; sinon ``ErreurCopie`` avec la cause. Statut de ``absents`` (404) : renvoyé tel quel."""
         chemin, params = self._chemin(rel), list(params)
@@ -251,8 +255,11 @@ class ClientS3:
         for essai in range(self.essais):
             if essai:
                 time.sleep(min(self.pause * 2 ** (essai - 1), 30))
+            if vers is not None:  # nouvel essai : ce qu'un essai coupé a déjà écrit est effacé
+                vers.seek(0)
+                vers.truncate()
             try:
-                statut, ent, corps_rep = self._une_fois(methode, chemin, params, corps, dict(entetes or {}), lire_max)
+                statut, ent, corps_rep = self._une_fois(methode, chemin, params, corps, dict(entetes or {}), lire_max, vers)
             except ErreurCopie as e:
                 if e.code not in ("service",):
                     raise
@@ -281,22 +288,44 @@ class ClientS3:
             return None
         return int(ent.get("content-length", "0") or 0), ent.get(META_SHA) or None
 
-    def deposer(self, rel, chemin_local, taille, sha256):
+    def deposer(self, rel, chemin_local, taille, sha256, type_contenu="application/zip", sans_ecraser=False):
         """Dépose le fichier local sous ``rel`` (en un envoi, ou en morceaux au-delà de ``MORCEAU``), puis relit sa
-        taille et son empreinte."""
+        taille et son empreinte. ``sans_ecraser`` (fichiers déposés, ``espaces/stockage.py``) : l'envoi en une fois, ou
+        la fin d'un envoi en morceaux, est conditionnel (« If-None-Match: * ») ; renvoie faux, sans rien écrire, si un
+        objet porte déjà ce nom. Service qui ne connaît pas cette condition (501) : le nom est contrôlé juste avant
+        (HEAD), puis envoi simple, avec un avertissement au journal (``_sans_condition``)."""
         meta = {META_SHA: sha256}
         if taille <= MORCEAU:
             with open(chemin_local, "rb") as f:
                 corps = f.read()
-            self._envoyer("PUT", rel, corps=corps, entetes={**meta, "content-type": "application/zip"})
-        else:
-            self._en_morceaux(rel, chemin_local, taille, meta)
+            entetes = {**meta, "content-type": type_contenu}
+            statut = 0
+            if sans_ecraser:
+                statut, _, _ = self._envoyer("PUT", rel, corps=corps, entetes={**entetes, "if-none-match": "*"},
+                                             absents=(412, 501))
+                if statut == 412 or (statut == 501 and not self._sans_condition(rel)):
+                    return False
+            if statut in (0, 501):
+                self._envoyer("PUT", rel, corps=corps, entetes=entetes)
+        elif not self._en_morceaux(rel, chemin_local, taille, meta, type_contenu, sans_ecraser):
+            return False
         relu = self.taille(rel)
         if relu is None or relu[0] != taille or (relu[1] and relu[1] != sha256):
             raise ErreurCopie("integrite", "size or checksum differs after upload")
+        return True
 
-    def _en_morceaux(self, rel, chemin_local, taille, meta):
-        _, _, corps = self._envoyer("POST", rel, params=[("uploads", "")], entetes={**meta, "content-type": "application/zip"})
+    def _sans_condition(self, rel):
+        """Le service a refusé la condition « If-None-Match » (501) : vrai si le nom est encore libre (contrôlé juste
+        avant l'envoi simple qui suit ; deux dépôts du même nom au même instant pourraient alors n'en garder qu'un)."""
+        import logging
+
+        logging.getLogger("reporting.stockage").warning(
+            "S3 storage: the service does not support conditional writes (If-None-Match); the name is checked just "
+            "before the upload instead")
+        return self.taille(rel) is None
+
+    def _en_morceaux(self, rel, chemin_local, taille, meta, type_contenu="application/zip", sans_ecraser=False):
+        _, _, corps = self._envoyer("POST", rel, params=[("uploads", "")], entetes={**meta, "content-type": type_contenu})
         identifiant = _texte_xml(corps, "UploadId")
         if not identifiant:
             raise ErreurCopie("service", "no UploadId")
@@ -315,20 +344,43 @@ class ClientS3:
                     del morceau
             liste = "".join(f"<Part><PartNumber>{n}</PartNumber><ETag>{_echapper(e)}</ETag></Part>" for n, e in parts)
             fin = f'<CompleteMultipartUpload xmlns="http://s3.amazonaws.com/doc/2006-03-01/">{liste}</CompleteMultipartUpload>'
-            _, _, corps = self._envoyer("POST", rel, params=[("uploadId", identifiant)], corps=fin.encode("utf-8"),
-                                        entetes={"content-type": "application/xml"})
+            entetes = {"content-type": "application/xml"}
+            statut = 0
+            if sans_ecraser:  # nom pris par un autre dépôt pendant l'envoi : rien n'est écrit, l'envoi est annulé
+                statut, _, corps = self._envoyer("POST", rel, params=[("uploadId", identifiant)], corps=fin.encode("utf-8"),
+                                                 entetes={**entetes, "if-none-match": "*"}, absents=(412, 501))
+                if statut == 412 or (statut == 501 and not self._sans_condition(rel)):
+                    self._annuler(rel, identifiant)
+                    return False
+            if statut in (0, 501):
+                _, _, corps = self._envoyer("POST", rel, params=[("uploadId", identifiant)], corps=fin.encode("utf-8"),
+                                            entetes=entetes)
             if b"<Error>" in corps:  # le service peut répondre 200 puis une erreur dans le corps
                 raise _erreur(200, corps, "ecrire")
+            return True
         except BaseException:
-            try:
-                self._envoyer("DELETE", rel, params=[("uploadId", identifiant)], attendus=(200, 204), absents=(404,))
-            except Exception:  # noqa: BLE001 - l'envoi a déjà échoué ; le service purge les envois abandonnés
-                pass
+            self._annuler(rel, identifiant)
             raise
+
+    def _annuler(self, rel, identifiant):
+        """Envoi en morceaux abandonné : annulé chez le service (rien ne reste à moitié)."""
+        try:
+            self._envoyer("DELETE", rel, params=[("uploadId", identifiant)], attendus=(200, 204), absents=(404,))
+        except Exception:  # noqa: BLE001 - l'envoi a déjà échoué ; le service purge les envois abandonnés
+            pass
 
     def lire(self, rel, maxi=REPONSE_MAX):
         _, _, corps = self._envoyer("GET", rel, operation="lire", lire_max=maxi)
         return corps
+
+    def lire_vers(self, rel, vers, maxi):
+        """Copie l'objet dans le fichier ouvert ``vers`` (écrit au fil de la lecture, jamais tout en mémoire)."""
+        self._envoyer("GET", rel, operation="lire", lire_max=maxi, vers=vers)
+
+    def entetes(self, rel):
+        """En-têtes de l'objet (noms en minuscules : « last-modified »…), ou None s'il n'existe pas."""
+        statut, ent, _ = self._envoyer("HEAD", rel, operation="taille", absents=(404,))
+        return None if statut == 404 else ent
 
     def supprimer(self, rel):
         self._envoyer("DELETE", rel, operation="supprimer", attendus=(200, 204), absents=(404,))

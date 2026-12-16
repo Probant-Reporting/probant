@@ -298,6 +298,8 @@
  "saisie.erreur.alerte_inconnue": "Alerte inconnue.",
  "saisie.erreur.choisir_fichier": "Choisissez un fichier.",
  "saisie.erreur.preuve_non_enregistree": "L'outil ne peut pas enregistrer la preuve sur le serveur (disque plein ou dossier protégé). Rien n'a changé. Prévenez l'administrateur de l'outil.",
+ "saisie.erreur.preuve_s3": "L'outil ne joint pas le stockage des fichiers pour l'instant. Il n'a pas enregistré la preuve et rien n'a changé. Réessayez dans quelques minutes. Si le problème continue, prévenez l'administrateur de l'outil.",
+ "saisie.erreur.preuve_s3_refus": "Le stockage des fichiers a refusé d'enregistrer la preuve, et rien n'a changé. Prévenez l'administrateur de l'outil : l'IT doit vérifier l'accès au stockage.",
  "saisie.erreur.justifier_interdit": "Vous ne pouvez pas justifier cette alerte.",
  "saisie.erreur.preuve_hors_perimetre": "Cette preuve n'est pas dans votre périmètre.",
  "saisie.erreur.referentiel_hors_perimetre": "Ce référentiel ne vous concerne pas.",

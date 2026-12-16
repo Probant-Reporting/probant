@@ -88,7 +88,8 @@ SECRETS_DONNEES = {".secret_key", ".secret_key_all_in_one", ".cle_secrete", "ai-
 TABLES_VIDEES = ["django_session", "django_admin_log", "serveur_mcp_jetonmcp",
                  "espaces_serveurenvoi", "espaces_reglagealertes", "espaces_etatalertes", "espaces_problemesignale",
                  "espaces_destinationcopie", "espaces_etatcopie",
-                 "connexion_entreprise_reglageentreprise", "connexion_entreprise_lienentreprise"]
+                 "connexion_entreprise_reglageentreprise", "connexion_entreprise_lienentreprise",
+                 "probant_sign_in_attempts"]  # compteurs des essais de connexion de la machine d'origine (espaces/0005)
 # tables du registre commun gardées telles quelles (installation, espaces, comptes et leurs accès) : toute table du
 # registre est soit vidée, soit gardée, explicitement (parametres/test_vider_bases_registre_commun.py)
 TABLES_GARDEES = ["espaces_installation", "espaces_espace", "espaces_compte", "espaces_accesespace"]

@@ -728,8 +728,9 @@ Sans réglage particulier, l'outil applique ces protections :
   connexion par mot de passe pendant 15 minutes. Le journal du serveur a une ligne à chaque blocage.
 - Dans **Mon compte**, après 5 mots de passe actuels faux, l'outil ne vérifie plus le mot de passe actuel pendant
   15 minutes, même le bon, et le dit. La session reste ouverte. Ce compte est par personne, distinct de la connexion.
-  Tous les processus du serveur partagent ces comptes, qui restent après un redémarrage : l'outil les garde dans le
-  dossier `sign-in-attempts/` du dossier des données. Rien à régler.
+  Tous les processus du serveur et tous les exemplaires de l'application partagent ces comptes, qui restent après un
+  redémarrage ou un redéploiement : l'outil les garde dans la base de données (registre commun des comptes). Des échecs
+  arrivés au même instant peuvent compter pour un. Rien à régler.
 - L'outil lit l'adresse du visiteur dans `X-Forwarded-For` seulement quand `DJANGO_HTTPS=1`. Caddy ou l'autre proxy
   HTTPS doit ajouter cet en-tête.
 
@@ -790,6 +791,115 @@ fait l'IT :
 | Secours | Si aucun gestionnaire des espaces ne peut se connecter, réglez `COMPANY_SIGN_IN=off` dans `.env`, puis lancez `docker compose up -d`. Chacun peut de nouveau utiliser son mot de passe. |
 
 Détails : [`docs/fr/connexion_entreprise.md`](connexion_entreprise.md).
+
+### Ranger les fichiers dans S3
+
+N'utilisez cette option que sur une plateforme qui relance l'application à neuf à chaque déploiement et ne garde pas
+le dossier `/data` (la base de données tourne ailleurs et est gardée). Sans elle, les preuves, le logo, les fichiers
+d'un import en cours et les gros exports seraient perdus à chaque déploiement. Avec elle, l'outil range ces fichiers
+dans un compartiment (bucket) d'un stockage objet compatible S3 au lieu de `/data/files`. Elle est éteinte par défaut
+et n'existe pas dans la version tout-en-un.
+
+| Variable | Valeur |
+|---|---|
+| `FILES_S3_BUCKET` | Nom du compartiment. La régler allume l'option. |
+| `FILES_S3_ENDPOINT` | Adresse du service, par exemple `https://s3.eu-west-3.amazonaws.com` ou `https://minio.exemple.interne:9000`. `http://` seulement pour une adresse du réseau interne. |
+| `FILES_S3_REGION` | Région du compartiment (`us-east-1` si vide). |
+| `FILES_S3_PREFIX` | Dossier de l'outil dans le compartiment, par exemple `probant` (facultatif). |
+| `FILES_S3_ACCESS_KEY_ID`, `FILES_S3_SECRET_ACCESS_KEY` | Clé d'accès de l'outil. Gardez le secret dans votre coffre à secrets, comme `DJANGO_SECRET_KEY`. |
+| `FILES_S3_ADDRESSING_STYLE` | `auto` (par défaut), `path` ou `virtual`. |
+
+Réglez aussi une `DJANGO_SECRET_KEY` fixe : sans elle, l'outil crée une nouvelle clé dans `/data` à chaque déploiement,
+et chacun doit se reconnecter.
+
+- **Le compartiment reste privé.** Le navigateur ne reçoit jamais une adresse du compartiment : chaque fichier passe
+  par l'outil, avec les mêmes droits que sur disque. Bloquez tout accès public au compartiment.
+- **Un compartiment ou un préfixe par installation, jamais partagé.** À son premier usage, l'outil écrit le fichier
+  `<préfixe>/.probant-installation` avec l'identifiant de l'installation. Si ce fichier nomme une autre installation
+  (par exemple une copie de recette lancée avec les mêmes variables), l'outil ne démarre pas et dit pourquoi : il ne
+  lit, n'écrit et n'efface jamais les fichiers d'une autre installation. Une copie de la base (recette, formation) a
+  besoin de son propre préfixe.
+- **Droits minimum** de la clé d'accès, sur `<préfixe>/*` de ce seul compartiment : `s3:GetObject`, `s3:PutObject`,
+  `s3:DeleteObject`, `s3:AbortMultipartUpload` et `s3:ListBucket` (limité au préfixe). Rien d'autre. `s3:ListBucket`
+  est nécessaire : sans lui, le service répond « accès refusé » au lieu de « introuvable » pour un fichier qui n'existe
+  pas encore, et chaque dépôt échoue.
+- **Écritures conditionnelles :** l'outil n'écrase jamais un fichier. Il demande au service de refuser un nom déjà pris
+  (`If-None-Match`). Si le service ne le connaît pas (il répond « non implémenté »), l'outil contrôle le nom juste avant
+  le dépôt et écrit une ligne au journal ; deux fichiers du même nom ajoutés au même instant sur deux exemplaires de
+  l'application pourraient alors n'en garder qu'un.
+- **Rangement :** `<préfixe>/principal/` pour l'espace principal, `<préfixe>/<code>/` pour chaque autre espace, avec
+  les mêmes dossiers que `/data/files` (`evidence/…`, `settings/logo/`, `pending-imports/`, `exports/`).
+- **Les sauvegardes vont aussi dans le compartiment**, sous `<préfixe>/backups/` (mêmes noms et mêmes dossiers que
+  `/data/backups` : les archives de chaque espace, `shared/` pour le registre des comptes, et les petits fichiers d'état
+  ci-dessous). Le format des archives et leur signature ne changent pas : une sauvegarde lit les preuves et le logo dans
+  le compartiment, une restauration les y réécrit. Une sauvegarde faite sur disque se restaure dans le compartiment, et
+  l'inverse. L'outil fait chaque archive dans `/data/backups`, la dépose dans le compartiment, et l'en recopie quand il
+  en a besoin (téléchargement, restauration, copie externe) : le compartiment fait foi pour la liste et la rotation.
+- **Des fichiers déjà sur disque ?** Avant le premier démarrage avec l'option, copiez le contenu de `/data/files` dans
+  `<préfixe>/principal/` (et `spaces-data/<code>/files` dans `<préfixe>/<code>/`) avec votre outil S3, en gardant les
+  dossiers. En cas d'oubli, l'outil ne déplace rien : le résumé du démarrage affiche une ligne `WARNING` avec le nombre
+  de fichiers, et **Administration › Paramètres › Santé** les montre comme un point à regarder. L'outil démarre quand
+  même, pour que vous puissiez les copier.
+- **Si le service ne répond pas**, la personne voit une page claire (erreur 503) et rien n'est enregistré, même en
+  partie. Le journal donne la cause, jamais le secret. Une sauvegarde faite à ce moment échoue et ne garde rien. Une
+  restauration qui perd le compartiment après le remplacement de la base revient à l'état d'avant ; si le compartiment
+  ne répond plus qu'à la toute fin, la restauration est gardée (elle est terminée) et le journal dit que sa ligne
+  d'historique ou sa marque n'a pas pu être écrite.
+- **Aussi dans le compartiment, pour survivre à un déploiement :** la marque d'une restauration en cours,
+  l'historique des restaurations (`restores.jsonl`), les résultats du contrôle de la nuit et l'échec de la dernière
+  sauvegarde automatique.
+- **Ce qui reste dans `/data` :** la clé de l'assistant IA (après un déploiement, l'administrateur la saisit de
+  nouveau), les signes de vie des tâches de fond (réécrits à chaque démarrage : leur perte est sans effet) et les
+  fichiers temporaires.
+- **Une restauration interrompue par un déploiement :** l'outil la termine depuis son archive du compartiment, avec au
+  moins les contrôles de la restauration qu'il termine (la signature de l'archive est toujours exigée avec le
+  compartiment) ; d'ici là, `/sante/` la signale. La marque d'une restauration en cours est signée avec la clé secrète :
+  une marque non signée n'est jamais utilisée, et le résumé du démarrage et `/sante/` la signalent. Pendant qu'un
+  exemplaire de l'application restaure, il renouvelle chaque minute un signe de vie dans cette marque : un autre
+  exemplaire qui démarre ne restaure pas une seconde fois, et ne termine la restauration qu'après 5 minutes sans signe
+  de vie. Si le compartiment ne se lit pas au démarrage, l'outil ne devine pas : le résumé a une ligne `WARNING` et
+  `/sante/` répond 503 tant qu'il ne peut pas le lire. Une restauration terminée n'est jamais refaite. Exception : la
+  restauration d'une sauvegarde d'une autre installation, dont le fichier reste sur le disque de l'exemplaire qui l'a
+  reçu : le démarrage suivant la signale, et un gestionnaire des espaces dépose de nouveau le fichier.
+- **La ligne de commande utilise le compartiment :** `python manage.py backup --list` liste les archives du
+  compartiment ; `python manage.py restore <nom de l'archive> --yes` l'y prend par son nom (`--shared` pour une archive
+  du registre des comptes, `SPACE=<code>` pour un autre espace).
+- **Copie externe :** elle fonctionne toujours et copie les archives du compartiment vers sa propre destination (un
+  autre compartiment, ou SFTP). Chaque archive est recopiée du compartiment une fois, au moment de l'envoyer. Choisissez
+  une destination hors de ce compartiment, pour qu'un seul incident n'emporte pas les deux.
+- **`/sante/`** répond 503 quand le compartiment ne répond pas, pour que votre supervision le voie. **Paramètres ›
+  Santé** dit où sont les fichiers et les sauvegardes (compartiment et préfixe, jamais la clé).
+
+L'outil n'a pas été essayé avec tous les services compatibles S3. Il utilise l'API S3 standard (Signature Version 4),
+le même client que la copie externe des sauvegardes.
+
+### Installer sur une plateforme où l'application est jetable
+
+Certaines plateformes relancent l'application à neuf à chaque déploiement, peuvent en faire tourner plusieurs
+exemplaires en même temps et ne gardent rien sur le disque de l'application. Probant y tourne avec ces réglages :
+
+| Élément | Quoi faire |
+|---|---|
+| Base de données | Une base PostgreSQL de la plateforme, gardée et sauvegardée par elle : `DATABASE_URL=postgres://…`. Jamais SQLite (son fichier serait perdu à chaque déploiement). |
+| Clé secrète | Une `DJANGO_SECRET_KEY` fixe, gardée dans votre coffre à secrets, la même pour chaque exemplaire. Sans elle, chacun doit se reconnecter après chaque déploiement, et les sauvegardes faites avant ne se restaurent plus depuis l'outil. |
+| Fichiers et sauvegardes | Les variables `FILES_S3_*` (section ci-dessus), avec un compartiment ou un préfixe pour cette seule installation. Plus rien d'utile ne reste alors dans `/data`. |
+| Démarrage | Chaque démarrage lance la préparation de l'outil (`python manage.py startup`) : sauvegarde avant une mise à jour, migrations, fin d'une restauration interrompue. |
+| Supervision | Branchez la supervision de la plateforme sur `/sante/` : elle répond 503 quand la base ou le compartiment ne répond pas, sans aucun secret dans la réponse. |
+
+Plusieurs exemplaires de l'application en même temps :
+
+- **Sûr :** chaque relance part une fois (la journée est réservée dans la base) ; chaque import en arrière-plan et
+  chaque gros export est pris par un seul exemplaire ; la copie externe des sauvegardes tourne sur un exemplaire à la
+  fois ; un fichier déposé sur un exemplaire s'ouvre, s'importe ou se télécharge sur n'importe quel autre.
+- **Moins précis :** chaque exemplaire qui fait tourner le planificateur peut faire sa propre sauvegarde automatique au
+  même moment (deux archives au lieu d'une ; la rotation garde le nombre réglé). Le compte des connexions manquées est
+  partagé, mais des échecs arrivés au même instant peuvent compter pour un. Faites tourner le planificateur
+  (`python manage.py backup --schedule`) sur un seul exemplaire si la plateforme le permet.
+- **Ne déployez pas pendant une restauration.** Si cela arrive, l'outil la termine une fois que l'exemplaire qui
+  restaurait n'a donné aucun signe de vie pendant 5 minutes (voir plus haut).
+
+Ce qui reste local : la clé de l'assistant IA (`ai-keys/`), que l'administrateur saisit de nouveau après un
+déploiement si l'assistant IA est allumé.
 
 ## 5. Sauvegarder et restaurer
 

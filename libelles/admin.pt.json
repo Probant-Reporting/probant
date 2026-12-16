@@ -1882,6 +1882,7 @@
  "admin.sauvegarde.transaction": "Cópia de segurança impossível durante uma transação em curso.",
  "admin.sauvegarde.base_abimee": "A base de dados está danificada, pelo que a ferramenta recusou a cópia de segurança. Os bons arquivos são mantidos. A IT tem de restaurar a última boa cópia de segurança (docs/installation.md, «Resolução de problemas»). Detalhe: {detail}",
  "admin.sauvegarde.disque_plein": "Já não há espaço suficiente no disco para guardar a cópia de segurança em {dossier} ({libre} livres). A ferramenta não guardou nada. A IT tem de libertar espaço (copiar os arquivos antigos para outro local ou aumentar o disco).",
+ "admin.sauvegarde.s3": "A ferramenta não consegue usar o armazenamento S3 dos ficheiros (sem resposta, acesso recusado ou pasta de outra instalação). Não guardou nem alterou nada. Avise a sua equipa de IT: o registo do servidor indica a causa.",
  "admin.sauvegarde.disque_plein_restauration": "Já não há espaço suficiente no disco para extrair o arquivo ({libre} livres). O restauro foi cancelado e nada foi alterado. Contacte a equipa de IT.",
  "admin.sauvegarde.restauration_en_cours": "Já está em curso um restauro, ou foi interrompido. A ferramenta termina-o no próximo reinício (a IT: «docker compose restart web»).",
  "admin.sauvegarde.version_recente": "Cópia de segurança feita com uma versão mais recente da ferramenta ({version}): atualize a ferramenta antes de a restaurar.",
@@ -2728,6 +2729,14 @@
  "admin.sante.fichiers.bon": "A ferramenta pode guardar os comprovativos e os outros ficheiros.",
  "admin.sante.fichiers.panne": "A ferramenta não consegue guardar ficheiros: ninguém pode adicionar comprovativos.",
  "admin.sante.fichiers.panne_quoi": "Avise a sua equipa de IT: a ferramenta tem de poder escrever na sua pasta de dados.",
+ "admin.sante.fichiers.s3": "A ferramenta guarda os seus ficheiros (comprovativos, logótipo, importações, exportações) no armazenamento S3 configurado pela IT.",
+ "admin.sante.fichiers.s3_panne": "O armazenamento de ficheiros (S3) não responde ou recusa os pedidos: ninguém pode adicionar nem abrir comprovativos, e as cópias de segurança falham.",
+ "admin.sante.fichiers.s3_panne_quoi": "Avise a sua equipa de IT: o armazenamento S3 tem de responder, com os acessos configurados para a ferramenta (definições FILES_S3_*).",
+ "admin.sante.fichiers.restes": {
+  "one": "1 ficheiro (comprovativo ou logótipo) ainda está na pasta de dados, mas a ferramenta lê agora os seus ficheiros no armazenamento S3: já não o encontra.",
+  "other": "{n} ficheiros (comprovativos, logótipo) ainda estão na pasta de dados, mas a ferramenta lê agora os seus ficheiros no armazenamento S3: já não os encontra."
+ },
+ "admin.sante.fichiers.restes_quoi": "Avise a sua equipa de IT: copiar estes ficheiros para o armazenamento S3 com as mesmas pastas (guia de instalação, «Store the files in S3») e depois apagá-los da pasta de dados.",
  "admin.sante.sauvegarde.titre": "Última cópia de segurança",
  "admin.sante.sauvegarde.aucune": "Este espaço ainda não tem nenhuma cópia de segurança.",
  "admin.sante.sauvegarde.aucune_quoi": "Faça já uma cópia de segurança em Alojamento.",

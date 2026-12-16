@@ -42,7 +42,7 @@ L'outil range lui-même le dossier des données. Un fichier `README.txt` dans le
 │   │   └── logo/                logo de l'installation (Administration › Paramètres › Identité)
 │   ├── pending-imports/         fichiers déposés pour un import ; effacés après usage, jamais sauvegardés
 │   └── exports/                 gros exports fabriqués en arrière-plan ; effacés après 7 jours (réglable), jamais sauvegardés
-├── sign-in-attempts/            compteur des connexions manquées, partagé par les processus du serveur (jamais sauvegardé)
+├── sign-in-attempts/            ancien compteur des connexions manquées (avant la 1.1.2 ; désormais en base)
 ├── ai-keys/<code>.key           clé de l'assistant IA de chaque espace (docs/fr/prise_ia.md) : jamais en base, jamais sauvegardée
 ├── ca-bundle.pem                autorités de certification du système et celles ajoutées par l'IT, réunies à chaque démarrage (seulement quand l'IT en ajoute, docs/fr/installation.md, « Réseau d'entreprise ») ; jamais sauvegardé
 ├── backups/                     ARCHIVES DATÉES (base + fichiers)
@@ -58,6 +58,10 @@ L'outil range lui-même le dossier des données. Un fichier `README.txt` dans le
         ├── database.sqlite3
         └── files/               même rangement que ci-dessus (evidence/, settings/logo/, pending-imports/, exports/)
 ```
+
+Avec l'option S3 (`FILES_S3_*`, guide d'installation, « Ranger les fichiers dans S3 »), les documents déposés dans
+l'outil (`files/` de chaque espace) vont dans un compartiment, rangés de la même façon : `<préfixe>/principal/` pour
+l'espace principal, `<préfixe>/<code>/` pour les autres espaces. Tout le reste reste dans ce dossier.
 
 Les noms des dossiers et des fichiers sont en anglais, par exemple `evidence/` pour les preuves et `backups/` pour
 les sauvegardes. L'interface de l'outil existe en français, anglais, espagnol, allemand, italien, néerlandais et portugais.

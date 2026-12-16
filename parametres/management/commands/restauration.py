@@ -69,13 +69,21 @@ class Command(BaseCommand):
             for l in lignes:
                 self.stdout.write(f"  - {l}")
 
+    def _rapatrier(self, chemin):
+        try:
+            SV.rapatrier(chemin)
+        except SV.ErreurSauvegarde as e:
+            raise CommandError(str(e)) from e
+
     def _handle(self, *args, **o):
         if o["commun"]:
             from espaces import contexte as ESP
 
             chemin = Path(o["archive"])
             if not chemin.is_file():
-                chemin = ESP.dossier_sauvegardes_commun() / o["archive"]
+                chemin = ESP.dossier_sauvegardes_commun() / Path(o["archive"]).name
+                if SV.NOM_REGISTRE.match(chemin.name):
+                    self._rapatrier(chemin)  # stockage S3 : archive du seau, recopiée sur le disque
             if not chemin.is_file():
                 raise CommandError(f"Registry archive not found: {o['archive']}.")
             if not o["oui"] and input("The shared registry (accounts, spaces) will be replaced. Continue? [yes/no] ").strip().lower() not in ("o", "oui", "y", "yes"):
@@ -90,7 +98,9 @@ class Command(BaseCommand):
             return
         chemin = Path(o["archive"])
         if not chemin.is_file():
-            chemin = SV.dossier() / o["archive"]
+            chemin = SV.dossier() / Path(o["archive"]).name
+            if SV.NOM.match(chemin.name):
+                self._rapatrier(chemin)  # stockage S3 : archive du seau, recopiée sur le disque
         if not chemin.is_file():
             raise CommandError(f"Archive not found: {o['archive']} (see \"python manage.py backup --list\").")
         try:

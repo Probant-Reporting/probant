@@ -298,6 +298,8 @@
  "saisie.erreur.alerte_inconnue": "Alerta desconocida.",
  "saisie.erreur.choisir_fichier": "Elija un archivo.",
  "saisie.erreur.preuve_non_enregistree": "La herramienta no puede guardar el justificante en el servidor (disco lleno o carpeta protegida). No ha cambiado nada. Avise al administrador de la herramienta.",
+ "saisie.erreur.preuve_s3": "La herramienta no puede acceder ahora al almacenamiento de archivos. No ha guardado el justificante y no ha cambiado nada. Vuelva a intentarlo dentro de unos minutos. Si el problema continúa, avise al administrador de la herramienta.",
+ "saisie.erreur.preuve_s3_refus": "El almacenamiento de archivos ha rechazado guardar el justificante y no ha cambiado nada. Avise al administrador de la herramienta: TI debe comprobar el acceso al almacenamiento.",
  "saisie.erreur.justifier_interdit": "No puede justificar esta alerta.",
  "saisie.erreur.preuve_hors_perimetre": "Este justificante no está dentro de su ámbito.",
  "saisie.erreur.referentiel_hors_perimetre": "Este marco de referencia no le concierne.",

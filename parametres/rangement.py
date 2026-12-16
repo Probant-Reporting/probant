@@ -14,7 +14,7 @@ Codespace, ``data`` dans la version Windows) :
         settings/logo/            logo de l'installation (Administration › Paramètres › Identité)
         pending-imports/          fichiers déposés pour un import, effacés après usage (jamais sauvegardés)
         exports/                  gros exports fabriqués en arrière-plan, effacés après quelques jours (jamais sauvegardés)
-    sign-in-attempts/             compteur des essais de connexion manqués, partagé par les processus (jamais sauvegardé)
+    sign-in-attempts/             ancien compteur des essais de connexion manqués (avant la 1.1.2 ; désormais en base)
     ai-keys/<code>.key            clé de l'assistant IA de chaque espace, saisie par son administrateur (jamais sauvegardée)
     ca-bundle.pem                 autorités du système et celles ajoutées par l'IT (EXTRA_CA_CERTS), réunies au démarrage
                                   (config/autorites_certificats.py ; jamais sauvegardé)
@@ -60,7 +60,7 @@ files/                files uploaded in the tool (main space)
   pending-imports/    files uploaded for an import; deleted after use, never backed up
   exports/            large exports made in the background; deleted after a few days, never backed up
 
-sign-in-attempts/     count of failed sign-ins (temporary, never backed up)
+sign-in-attempts/     former count of failed sign-ins (before 1.1.2; now in the database)
 ai-keys/<code>.key    key of the AI assistant of each space, entered by its administrator (never backed up)
 ca-bundle.pem         certificate authorities of the system and those added by the IT, joined at each start
                       (only when the IT adds authorities; never backed up)

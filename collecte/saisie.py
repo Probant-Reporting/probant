@@ -11,8 +11,6 @@ import threading
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
-from functools import partial
-from pathlib import Path
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -29,6 +27,7 @@ from .fichiers import sans_controle
 from .models import DECIMALES_GARDEES, VALEUR_MAX, Campagne, Journal, Preuve, Reponse, valeur_enregistree, valider_fichier
 from .templatetags.collecte import arrondi
 from espaces import contexte as ESP
+from espaces.stockage import effaceur
 
 CENT = Decimal(100)
 CHAMPS_SUIVIS = ("valeur", "texte", "non_applicable", "commentaire", "statut")
@@ -1050,12 +1049,12 @@ def retirer_preuve(utilisateur, preuve, campagne=None):
     campagne = campagne if campagne is not None and campagne.periode_id == reponse.periode_id else campagne_de(reponse)
     exiger(droits(utilisateur, campagne, reponse.kpi, reponse.organisation, reponse), "modifier")
     nom = preuve.nom_fichier
-    chemin = preuve.fichier.path if preuve.fichier.name else None  # chemin figé : l'espace courant peut changer ensuite
+    # fichier figé (chemin sur disque, nom complet dans S3) : l'espace courant peut changer ensuite
+    effacer = effaceur(preuve.fichier.storage, preuve.fichier.name) if preuve.fichier.name else None
     preuve.delete()
     # le fichier n'est effacé qu'une fois la suppression enregistrée : une base qui refuse l'écriture (disque plein,
     # arrêt brutal) garde la preuve avec son fichier
-    if chemin:
-        effacer = partial(Path(chemin).unlink, missing_ok=True)
+    if effacer:
         transaction.on_commit(effacer, using=ESP.alias_courant())
     Journal.ecrire(utilisateur, "retrait_preuve", reponse, "preuve", nom, "")
     _apres_modification_preuves(utilisateur, reponse)
@@ -1299,7 +1298,8 @@ def lignes(utilisateur, campagne, org=None, personnel=False, calculees=False, pl
                   .select_related("kpi__type_saisie", "kpi__type_reponse", "kpi__unite"))
             lecture = [(r.kpi, org) for r in qs if codes is None or r.kpi_id in codes[1]]
         # saisie aux niveaux supérieurs : la cellule se saisit (elle montre le total calculé tant que rien n'y est saisi) ;
-        # affichée même sans les calculés
+        # toujours dans les lignes (fichier à remplir) ; la page Saisie ne la montre sans les calculés que si une valeur y
+        # est saisie (views.saisie)
         from parametres import niveaux as N
 
         rangs = N.rangs()

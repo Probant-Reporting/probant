@@ -710,8 +710,9 @@ With no particular setting, the tool applies these protections:
   15 minutes. The server log has a line for each blocking.
 - In **My account**, after 5 wrong current passwords, the tool does not check the current password for 15 minutes,
   even the right one, and says so. The session stays open. This count is per person, separate from the sign-in.
-  All the server processes share these counts, and they stay after a restart: the tool keeps them in the
-  `sign-in-attempts/` folder of the data folder. There is nothing to set up.
+  All the server processes and all the copies of the application share these counts, and they stay after a restart
+  or a redeploy: the tool keeps them in the database (shared account registry). Failures that arrive at the same
+  instant can count as one. There is nothing to set up.
 - The tool reads the address of the visitor from `X-Forwarded-For` only when `DJANGO_HTTPS=1`. Caddy or the other
   HTTPS proxy must add this header.
 
@@ -770,6 +771,111 @@ manager sets it up in **Administration › Settings › Company sign-in**. What 
 | Rescue | If no space manager can sign in, set `COMPANY_SIGN_IN=off` in `.env`, then run `docker compose up -d`. Everyone can use their password again. |
 
 Details: [`docs/single_sign_on.md`](single_sign_on.md).
+
+### Store the files in S3
+
+Use this option only on a platform that starts the application from scratch at each deploy and does not keep the
+`/data` folder (the database runs elsewhere and is kept). Without it, the evidence files, the logo, the files of an
+import in progress, and the large exports would be lost at each deploy. With it, the tool keeps these files in a
+bucket of an S3-compatible object storage instead of `/data/files`. It is off by default, and it does not exist in the
+all-in-one version.
+
+| Variable | Value |
+|---|---|
+| `FILES_S3_BUCKET` | Name of the bucket. Setting it turns the option on. |
+| `FILES_S3_ENDPOINT` | Address of the service, for example `https://s3.eu-west-3.amazonaws.com` or `https://minio.example.internal:9000`. `http://` only for an address of the internal network. |
+| `FILES_S3_REGION` | Region of the bucket (`us-east-1` if empty). |
+| `FILES_S3_PREFIX` | Folder of the tool in the bucket, for example `probant` (optional). |
+| `FILES_S3_ACCESS_KEY_ID`, `FILES_S3_SECRET_ACCESS_KEY` | Access key of the tool. Keep the secret in your secret store, like `DJANGO_SECRET_KEY`. |
+| `FILES_S3_ADDRESSING_STYLE` | `auto` (default), `path` or `virtual`. |
+
+Also set a fixed `DJANGO_SECRET_KEY`: without it, the tool makes a new key in `/data` at each deploy, and everyone
+signs in again.
+
+- **The bucket stays private.** The browser never receives an address of the bucket: every file goes through the tool,
+  with the same permissions as on disk. Block all public access to the bucket.
+- **One bucket or one prefix per installation, never shared.** At its first use, the tool writes the file
+  `<prefix>/.probant-installation` with the identifier of the installation. If this file names another installation
+  (for example a test copy started with the same variables), the tool does not start and says why: it never reads,
+  writes or deletes the files of another installation. A copy of the database (test, training) needs its own prefix.
+- **Minimum rights** for the access key, on `<prefix>/*` of this bucket only: `s3:GetObject`, `s3:PutObject`,
+  `s3:DeleteObject`, `s3:AbortMultipartUpload`, and `s3:ListBucket` (limited to the prefix). Nothing else.
+  `s3:ListBucket` is needed: without it, the service answers “access refused” instead of “not found” for a file that
+  does not exist yet, and every upload fails.
+- **Conditional writes:** the tool never overwrites a file. It asks the service to refuse a name already taken
+  (`If-None-Match`). If the service does not support it (it answers “not implemented”), the tool checks the name just
+  before the upload and writes a line in the log; two files with the same name added at the same instant on two copies
+  of the application could then keep only one.
+- **Layout:** `<prefix>/principal/` for the main space, `<prefix>/<code>/` for each other space, with the same folders
+  as `/data/files` (`evidence/…`, `settings/logo/`, `pending-imports/`, `exports/`).
+- **Backups go to the bucket too**, under `<prefix>/backups/` (same names and folders as `/data/backups`: the
+  archives of each space, `shared/` for the account registry, and the small state files listed below). The archive
+  format and its signature do not change: a backup reads the evidence files and the logo from the bucket, and a
+  restore writes them back. A backup made on disk restores into the bucket, and the reverse. The tool makes each
+  archive in `/data/backups`, puts it in the bucket, and copies it back from the bucket when it needs it (download,
+  restore, external copy): the bucket is the reference for the list and the rotation.
+- **Already have files on disk?** Before the first start with the option, copy the content of `/data/files` to
+  `<prefix>/principal/` (and `spaces-data/<code>/files` to `<prefix>/<code>/`) with your S3 tool, keeping the
+  folders. If you forget, the tool does not move anything: the start-up summary shows a `WARNING` line with the
+  number of files, and **Administration › Settings › Health** shows them as a point to look at. The tool starts all
+  the same, so that you can copy them.
+- **If the service does not answer**, the person sees a clear page (error 503) and nothing is saved, not even in part.
+  The log gives the cause, never the secret. A backup made at that time fails and keeps nothing. A restore that
+  loses the bucket after the database was replaced goes back to the state before it; if the bucket is lost only at
+  the very end, the restore is kept (it is finished) and the log says that its history line or its marker could not
+  be written.
+- **Also in the bucket, so that they survive a deploy:** the mark of a restore in progress, the history of the
+  restores (`restores.jsonl`), the results of the night data check, and the failure of the last automatic backup.
+- **What stays in `/data`:** the key of the AI assistant (after a deploy, the administrator enters it again), the
+  signs of life of the background tasks (written again at each start: losing them has no effect), and temporary files.
+- **A restore interrupted by a deploy:** the tool finishes it from its archive in the bucket, with at least the checks
+  of the restore it finishes (the signature of the archive is always required with the bucket); until then, `/sante/`
+  reports it. The mark of a restore in progress is signed with the secret key: a mark that is not signed is never
+  used, and the start-up summary and `/sante/` report it. While a copy of the application restores, it renews a sign
+  of life in this mark every minute: another copy that starts does not restore again, and finishes the restore only
+  when there has been no sign of life for 5 minutes. If the bucket cannot be read at start-up, the tool does not
+  guess: the summary has a `WARNING` line and `/sante/` answers 503 until it can read it. A finished restore is never
+  done again. Exception: the restore of a backup from another installation, whose file stays on the disk of the copy
+  that received it: the next start reports it, and a space manager adds the file again.
+- **The command line uses the bucket:** `python manage.py backup --list` lists the archives of the bucket;
+  `python manage.py restore <name of the archive> --yes` takes it from the bucket by its name (`--shared` for an
+  archive of the account registry, `SPACE=<code>` for another space).
+- **External copy:** it still works, and copies the archives from the bucket to its own destination (another bucket,
+  or SFTP). Each archive is copied back from the bucket once, when it is sent. Choose a destination outside this
+  bucket, so that one incident does not take both.
+- **`/sante/`** answers 503 when the bucket does not answer, so that your monitoring sees it. **Settings › Health**
+  shows where the files and the backups are (bucket and prefix, never the key).
+
+The tool has not been tried against every S3-compatible service. It uses the standard S3 API (Signature Version 4),
+the same client as the external copy of the backups.
+
+### Install on a platform where the application is disposable
+
+Some platforms start the application from scratch at each deploy, can run several copies of it at the same time, and
+keep nothing on the disk of the application. Probant runs there with these settings:
+
+| Item | What to do |
+|---|---|
+| Database | A PostgreSQL database of the platform, kept and backed up by it: `DATABASE_URL=postgres://…`. Never SQLite (its file would be lost at each deploy). |
+| Secret key | A fixed `DJANGO_SECRET_KEY`, kept in your secret store and the same for every copy. Without it, everyone signs in again after each deploy, and the backups made before can no longer be restored from the tool. |
+| Files and backups | The `FILES_S3_*` variables (section above), with one bucket or one prefix for this installation only. Nothing useful then stays in `/data`. |
+| Start | Each start runs the preparation of the tool (`python manage.py startup`): backup before an update, migrations, end of an interrupted restore. |
+| Monitoring | Point the monitoring of the platform at `/sante/`: it answers 503 when the database or the bucket does not answer, with no secret in the answer. |
+
+Several copies of the application at the same time:
+
+- **Safe:** each reminder is sent once (the day is reserved in the database); each background import and each large
+  export is taken by one copy only; the external copy of the backups runs on one copy at a time; a file added on one
+  copy can be opened, imported or downloaded on any other.
+- **Less precise:** each copy that runs the scheduler can make its own automatic backup at the same time (two archives
+  instead of one; the rotation keeps the number set). The count of failed sign-ins is shared, but failures that arrive
+  at the same instant can count as one. Run the scheduler (`python manage.py backup --schedule`) on one copy if the
+  platform allows it.
+- **Do not deploy during a restore.** If it happens, the tool finishes it once the copy that restored gives no sign
+  of life for 5 minutes (see above).
+
+What stays local: the key of the AI assistant (`ai-keys/`), which the administrator enters again after a deploy if
+the AI assistant is on.
 
 ## 5. Back up and restore
 

@@ -1882,6 +1882,7 @@
  "admin.sauvegarde.transaction": "Sauvegarde impossible pendant une transaction en cours.",
  "admin.sauvegarde.base_abimee": "La base de données est abîmée : l'outil a donc refusé la sauvegarde. Les bonnes archives sont gardées. L'IT doit restaurer la dernière bonne sauvegarde (docs/installation.md, « Dépannage »). Détail : {detail}",
  "admin.sauvegarde.disque_plein": "Plus assez de place sur le disque pour enregistrer la sauvegarde dans {dossier} ({libre} libres). L'outil n'a rien gardé. L'IT doit libérer de la place (copier les anciennes archives ailleurs, ou agrandir le disque).",
+ "admin.sauvegarde.s3": "L'outil ne peut pas utiliser le stockage S3 des fichiers (pas de réponse, accès refusé ou dossier d'une autre installation). Il n'a rien gardé et rien changé. Prévenez votre équipe IT : le journal du serveur donne la cause.",
  "admin.sauvegarde.disque_plein_restauration": "Plus assez de place sur le disque pour extraire l'archive ({libre} libres). La restauration est annulée et rien n'a changé. Contactez votre équipe IT.",
  "admin.sauvegarde.restauration_en_cours": "Une restauration est déjà en cours, ou a été interrompue. L'outil la termine à son prochain redémarrage (l'IT : « docker compose restart web »).",
  "admin.sauvegarde.version_recente": "Sauvegarde faite avec une version plus récente de l'outil ({version}) : mettre l'outil à jour avant de la restaurer.",
@@ -2728,6 +2729,14 @@
  "admin.sante.fichiers.bon": "L'outil peut enregistrer les preuves et les autres fichiers.",
  "admin.sante.fichiers.panne": "L'outil ne peut pas enregistrer de fichiers : personne ne peut ajouter de preuve.",
  "admin.sante.fichiers.panne_quoi": "Prévenez votre équipe IT : l'outil doit pouvoir écrire dans son dossier des données.",
+ "admin.sante.fichiers.s3": "L'outil garde ses fichiers (preuves, logo, imports, exports) dans le stockage S3 réglé par l'IT.",
+ "admin.sante.fichiers.s3_panne": "Le stockage des fichiers (S3) ne répond pas ou refuse les demandes : personne ne peut ajouter ni ouvrir de preuve, et les sauvegardes échouent.",
+ "admin.sante.fichiers.s3_panne_quoi": "Prévenez votre équipe IT : le stockage S3 doit répondre, avec les accès réglés pour l'outil (réglages FILES_S3_*).",
+ "admin.sante.fichiers.restes": {
+  "one": "1 fichier (preuve ou logo) est encore dans le dossier des données, mais l'outil lit désormais ses fichiers dans le stockage S3 : il ne le trouve plus.",
+  "other": "{n} fichiers (preuves, logo) sont encore dans le dossier des données, mais l'outil lit désormais ses fichiers dans le stockage S3 : il ne les trouve plus."
+ },
+ "admin.sante.fichiers.restes_quoi": "Prévenez votre équipe IT : copier ces fichiers dans le stockage S3 avec les mêmes dossiers (guide d'installation, « Ranger les fichiers dans S3 »), puis les effacer du dossier des données.",
  "admin.sante.sauvegarde.titre": "Dernière sauvegarde",
  "admin.sante.sauvegarde.aucune": "Cet espace n'a encore aucune sauvegarde.",
  "admin.sante.sauvegarde.aucune_quoi": "Faites une sauvegarde maintenant dans Hébergement.",

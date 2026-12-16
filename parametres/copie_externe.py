@@ -387,10 +387,18 @@ def _relancer():
 def archives_locales():
     """[(chemin relatif dans le dossier des sauvegardes, chemin)] de toutes les archives à copier : registre commun
     (``shared/``) d'abord, puis l'espace principal et chaque autre espace (``spaces/<code>/``) ; la plus récente d'abord
-    dans chaque dossier."""
+    dans chaque dossier. Stockage S3 : les archives du seau (``_archives_du_seau``)."""
+    return [(rel, chemin) for rel, chemin, _ in _archives()]
+
+
+def _archives():
+    """(rel, chemin, taille ou None) ; taille connue sans lire le disque pour les archives du seau."""
     from . import sauvegardes as SV
+    from . import sauvegardes_s3 as S3
 
     racine = Path(ESP.dossier_sauvegardes(ESP.PRINCIPAL))
+    if S3.actif():
+        return _archives_du_seau(racine)
     groupes = [(racine / "shared", "shared/", SV.NOM_REGISTRE), (racine, "", SV.NOM)]
     espaces = racine / "spaces"
     try:
@@ -406,7 +414,27 @@ def archives_locales():
         except OSError:
             continue
         for p in sorted(noms, key=lambda p: (SV.horodatage(p.name), p.name), reverse=True):
-            sortie.append((rel + p.name, p))
+            sortie.append((rel + p.name, p, None))
+    return sortie
+
+
+def _archives_du_seau(racine):
+    """Stockage S3 : les archives sont déjà dans le seau de l'installation ; la copie externe les recopie vers SA
+    destination (une autre), chacune téléchargée une fois au moment de la copier (``sauvegardes.rapatrier``)."""
+    from . import sauvegardes as SV
+    from . import sauvegardes_s3 as S3
+
+    groupes = {}
+    for rel, taille in S3.tout_lister():
+        dossier, _, nom = rel.rpartition("/")
+        ok = (dossier == "shared" and SV.NOM_REGISTRE.match(nom)) or (dossier == "" and SV.NOM.match(nom)) or (
+            dossier.startswith("spaces/") and ESP.CODE.match(dossier[len("spaces/"):]) and SV.NOM.match(nom))
+        if ok:
+            groupes.setdefault(dossier, []).append((rel, racine / rel, taille))
+    ordre = ["shared", ""] + sorted(d for d in groupes if d.startswith("spaces/"))
+    sortie = []
+    for dossier in ordre:
+        sortie += sorted(groupes.get(dossier, []), key=lambda x: (SV.horodatage(x[1].name), x[1].name), reverse=True)
     return sortie
 
 
@@ -416,9 +444,9 @@ def en_attente(e=None, d=None):
     e = e if e is not None else etat()
     copiees = e.copiees if isinstance(e.copiees, dict) and d is not None and e.destination == empreinte_destination(d) else {}
     sortie = []
-    for rel, chemin in archives_locales():
+    for rel, chemin, connue in _archives():
         try:
-            taille = chemin.stat().st_size
+            taille = connue if connue is not None else chemin.stat().st_size
         except OSError:
             continue
         if (copiees.get(rel) or {}).get("taille") != taille:
@@ -549,6 +577,8 @@ def _terminer(erreur=None, nb=0):
 def passage(maintenant=None, forcer=False):
     """Un tour : copie ce qui attend, puis la rotation à distance. Renvoie le nombre d'archives déposées, ou None (rien à
     faire, pas de destination complète, attente après un échec, autre processus en cours)."""
+    from . import sauvegardes as SV
+
     if not disponible():
         return None
     d = ligne()
@@ -571,6 +601,7 @@ def passage(maintenant=None, forcer=False):
         with _GarderEnVie(), client(d) as c:
             for rel, chemin in a_copier:
                 try:
+                    SV.rapatrier(chemin)  # stockage S3 : recopiée du seau le temps de l'envoyer
                     taille = chemin.stat().st_size
                     sha = sha256_fichier(chemin)
                 except OSError:
@@ -638,11 +669,13 @@ def a_supprimer(objets, conserver, garder=()):
 
 def dernieres_locales():
     """La dernière archive faite (date du fichier) de chaque dossier des sauvegardes, en chemin relatif."""
+    from . import sauvegardes as SV
+
     dernieres = {}
-    for rel, chemin in archives_locales():
+    for rel, chemin, connue in _archives():
         try:
-            quand = chemin.stat().st_mtime
-        except OSError:
+            quand = SV.Archive(chemin).date.timestamp() if connue is not None else chemin.stat().st_mtime
+        except (OSError, ValueError):
             continue
         dossier = rel.rsplit("/", 1)[0] if "/" in rel else ""
         if dossier not in dernieres or quand > dernieres[dossier][0]:

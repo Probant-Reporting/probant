@@ -54,6 +54,8 @@
  "cadre.erreur.500.titre": "Serverfout",
  "cadre.erreur.503.stockage.texte": "De server kan niets opslaan (de schijf is vol of beveiligd tegen schrijven). De tool heeft uw laatste actie niet opgeslagen, ook niet gedeeltelijk. Meld dit aan de beheerder van de tool. Probeer het opnieuw zodra er weer vrije ruimte is.",
  "cadre.erreur.503.stockage.titre": "Opslaan is nu niet mogelijk",
+ "cadre.erreur.503.s3.titre": "Bestanden zijn nu niet bereikbaar",
+ "cadre.erreur.503.s3.texte": "De tool kan de opslag van zijn bestanden niet bereiken (bewijsstukken, logo, imports, exports). Uw laatste actie is niet opgeslagen, ook niet gedeeltelijk. Probeer het over een paar minuten opnieuw. Blijft het probleem bestaan, meld het dan aan de beheerder van de tool.",
  "cadre.erreur.accueil": "Terug naar de startpagina",
  "cadre.erreur.code": "Fout {code}",
  "cadre.evitement": "Naar de inhoud gaan",

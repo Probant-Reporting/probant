@@ -298,6 +298,8 @@
  "saisie.erreur.alerte_inconnue": "Unknown alert.",
  "saisie.erreur.choisir_fichier": "Choose a file.",
  "saisie.erreur.preuve_non_enregistree": "The tool cannot save the evidence file on the server (disk full or protected folder). Nothing has changed. Tell the administrator of the tool.",
+ "saisie.erreur.preuve_s3": "The tool cannot reach the file storage now. It did not save the evidence file, and nothing has changed. Try again in a few minutes. If the problem continues, tell the administrator of the tool.",
+ "saisie.erreur.preuve_s3_refus": "The file storage refused to save the evidence file, and nothing has changed. Tell the administrator of the tool: IT must check the access to the storage.",
  "saisie.erreur.justifier_interdit": "You cannot justify this alert.",
  "saisie.erreur.preuve_hors_perimetre": "This evidence is outside your scope.",
  "saisie.erreur.referentiel_hors_perimetre": "This framework does not concern you.",

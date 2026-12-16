@@ -124,7 +124,7 @@ class Command(BaseCommand):
         lignes = [
             f"Probant, version {settings.VERSION}{' (' + settings.VERSION_COMMIT[:12] + ')' if settings.VERSION_COMMIT else ''}",
             f"Database: {base}, {len(en_attente.get(ESP.PRINCIPAL, []))} migration(s) applied; installation {etat}",
-            f"Data: {settings.DOSSIER_DONNEES}; backups: {settings.SAUVEGARDES_DIR} ({len(SV.archives())} archive(s))",
+            f"Data: {settings.DOSSIER_DONNEES}; backups: {SV.emplacement(settings.SAUVEGARDES_DIR)} ({len(SV.archives())} archive(s))",
             f"Address(es): {', '.join(settings.ALLOWED_HOSTS)}; HTTPS: {'yes' if settings.HTTPS else 'no'}",
             f"E-mails: {self._emails()}",
         ]
@@ -135,6 +135,7 @@ class Command(BaseCommand):
         if copie:  # seulement quand une destination est réglée : rien de nouveau sinon
             lignes.append(f"External copy of the backups: {copie}")
         lignes += [f"Space \"{e}" for e in self._controler_espaces()]
+        lignes += self._stockage_s3([c for c in codes if c not in abimees])
         from collecte.management.commands.charger_demo import base_de_demo
 
         if base_de_demo():  # ex. dossier de la version tout-en-un préparé avec la démo, posé sur un serveur
@@ -155,16 +156,53 @@ class Command(BaseCommand):
         except Exception as e:  # noqa: BLE001
             self.stderr.write(f"Erasing of expired sessions skipped ({e}).")
 
+    @staticmethod
+    def _stockage_s3(codes):
+        """Fichiers déposés dans un stockage S3 (FILES_S3_*) : où, s'il répond, et le garde-fou : fichiers restés dans le
+        dossier des données que l'outil ne lit plus (rien n'est déplacé ; l'outil démarre : voir docs/installation.md,
+        « Store the files in S3 »). Rien sans S3."""
+        from espaces import stockage as ST
+
+        if not ST.s3_actif():
+            return []
+        r, st = ST.reglage_s3(), ST.stockage()
+        lignes = [f"Uploaded files: S3 storage, bucket \"{r['compartiment']}\" at {r['adresse']}, prefix "
+                  f"\"{st.base(ESP.PRINCIPAL)}\" for the main space"]
+        try:
+            st.exists(".probant-startup-check")
+        except ST.ErreurStockage as e:
+            if e.code == "autre_installation":  # jamais lire, écrire ni effacer les fichiers d'une autre installation
+                raise CommandError(
+                    f"The S3 prefix \"{r.get('prefixe') or '/'}\" of the bucket \"{r['compartiment']}\" belongs to another "
+                    f"installation (file {ST.StockageS3Espace.REPERE}). Nothing was changed in the bucket. Give each "
+                    "installation its own bucket or prefix (FILES_S3_PREFIX), then start again "
+                    "(docs/installation.md, \"Store the files in S3\").") from e
+            lignes.append(f"WARNING: the S3 file storage does not answer or refuses the request ({e.code}): nobody can "
+                          "add or open evidence until it does. Check the FILES_S3_* variables and the access rights.")
+        for code in codes:
+            n = SV.fichiers_restes_sur_disque(code)
+            if n:
+                lignes.append(
+                    f"WARNING: space \"{code}\": {n} uploaded file(s) (evidence, logo) are still in {ESP.dossier_medias(code)}, "
+                    "but the S3 file storage is on: the tool no longer finds them. Copy them to the bucket under "
+                    f"\"{st.base(code)}\", keeping their folders, then delete them from the data folder "
+                    "(docs/installation.md, \"Store the files in S3\").")
+        return lignes
+
     def _reprendre(self, code):
         """Restes d'un arrêt brutal pour l'espace courant : fichiers temporaires d'une sauvegarde effacés, restauration
         interrompue terminée depuis son archive."""
         n = SV.nettoyer_restes() + SV.nettoyer_depots_partiels()
         if n:
             self.stdout.write(f"Space \"{code}\": {n} leftover(s) of an interrupted backup or upload deleted.")
+        e = SV.restauration_en_cours()
         r = SV.reprendre_restauration()
         if r is None:
             return
         nom, erreur = r
+        if e and (e.get("illisible") or e.get("invalide") or SV.vivant_ailleurs(e)):  # stockage S3 : pas repris ici
+            self.stderr.write(f"WARNING: space \"{code}\": {erreur}. /sante/ reports it until it is settled.")
+            return
         if not erreur:
             self.stdout.write(f"Space \"{code}\": the restore of {nom}, interrupted, has been finished.")
         else:

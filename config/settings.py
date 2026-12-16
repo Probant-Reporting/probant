@@ -368,20 +368,62 @@ STATICFILES_DIRS = [BASE_DIR / "static"]  # feuille de style et polices de l'out
 # Fichiers statiques servis par WhiteNoise, avant Django (compressés, mis en cache par les navigateurs)
 STORAGES = {"default": {"BACKEND": "espaces.stockage.StockageEspace"},  # dossier des fichiers de l'espace courant
             "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"}}
+
+
+def _stockage_s3():
+    """Fichiers déposés (preuves, logo, imports en attente, gros exports) dans un stockage compatible S3, au lieu du
+    dossier des données : option de l'IT (variables FILES_S3_*), pour une plateforme où ce dossier est jeté à chaque
+    déploiement (docs/installation.md, « Store the files in S3 »). Allumée par FILES_S3_BUCKET ; absente de la version
+    tout-en-un. Seau privé : le navigateur ne reçoit jamais une adresse du stockage (espaces/stockage.py)."""
+    if TOUT_EN_UN or not env("FILES_S3_BUCKET"):
+        return None
+    reglage = {"adresse": env("FILES_S3_ENDPOINT", ""), "region": env("FILES_S3_REGION", ""),
+               "compartiment": env("FILES_S3_BUCKET"), "prefixe": env("FILES_S3_PREFIX", "").strip("/"),
+               "style": env("FILES_S3_ADDRESSING_STYLE", "auto").lower(), "identifiant": env("FILES_S3_ACCESS_KEY_ID", ""),
+               "secret": env("FILES_S3_SECRET_ACCESS_KEY", "")}
+    manquantes = [n for n, c in (("FILES_S3_ENDPOINT", "adresse"), ("FILES_S3_ACCESS_KEY_ID", "identifiant"),
+                                 ("FILES_S3_SECRET_ACCESS_KEY", "secret")) if not reglage[c]]
+    if manquantes:
+        raise ImproperlyConfigured(f"FILES_S3_BUCKET is set but {', '.join(manquantes)} is empty: set all the FILES_S3_* "
+                                   "variables (docs/installation.md, \"Store the files in S3\").")
+    from urllib.parse import urlsplit
+
+    u = urlsplit(reglage["adresse"])  # contrôle repris de parametres/copie_s3.verifier_adresse, sans charger l'outil
+    try:
+        u.port  # noqa: B018 - lève ValueError pour un port impossible
+        valide = (u.scheme in ("http", "https") and bool(u.hostname) and not (u.username or u.password or u.query or u.fragment)
+                  and not any(c in reglage["adresse"] for c in "\r\n\t "))
+    except ValueError:
+        valide = False
+    if not valide:
+        raise ImproperlyConfigured("FILES_S3_ENDPOINT must be the address of the service, starting with https:// (or "
+                                   "http:// for an address of the internal network), for example "
+                                   "https://s3.eu-west-3.amazonaws.com, without user name, password or query.")
+    if reglage["style"] not in ("auto", "path", "virtual"):
+        raise ImproperlyConfigured("FILES_S3_ADDRESSING_STYLE must be auto, path or virtual.")
+    if any(p in ("", ".", "..") for p in reglage["prefixe"].split("/")) and reglage["prefixe"]:
+        raise ImproperlyConfigured("FILES_S3_PREFIX must be a folder name such as probant or files/probant.")
+    return reglage
+
+
+STOCKAGE_S3 = _stockage_s3()
+if STOCKAGE_S3:
+    STORAGES["default"] = {"BACKEND": "espaces.stockage.StockageS3Espace"}
 WHITENOISE_USE_FINDERS = True  # sert aussi static/ sans collectstatic (essai sur un poste, mode production)
 warnings.filterwarnings("ignore", message="No directory at")  # développement : pas de collectstatic
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(env("MEDIA_ROOT", DOSSIER_DONNEES / "files"))  # documents déposés de l'espace principal (preuves, logo)
 
 # Caches. Par défaut : en mémoire de chaque processus. « connexion » : compteur des essais de connexion manqués
-# (referentiel/connexion.py), partagé par tous les processus du serveur (gunicorn en lance plusieurs) et gardé après un
-# redémarrage : des fichiers dans le dossier des données (sign-in-attempts/), sans service ni table de plus. En mémoire,
-# la limite valait 5 essais PAR processus et repartait de zéro au redémarrage. Pendant les tests : en mémoire de chaque
-# processus (les tests en parallèle ne se gênent pas ; le partage par fichiers est prouvé par
-# referentiel/test_connexion_partagee.py, avec ce réglage).
+# (referentiel/connexion.py), partagé par tous les processus et tous les exemplaires du serveur, et gardé après un
+# redémarrage ou un redéploiement : une table du registre commun (espaces.CacheConnexion, migration espaces/0005 ; cache
+# en base de Django). Avant la 1.1.2 : des fichiers dans le dossier des données (sign-in-attempts/), perdus quand ce
+# dossier est jeté à chaque déploiement. Pendant les tests : en mémoire de chaque processus (les tests en parallèle ne
+# se gênent pas ; le réglage réel est essayé par referentiel/test_compteur_connexion_base.py et
+# referentiel/test_connexion_partagee.py).
 CACHE_CONNEXION = {
-    "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
-    "LOCATION": str(DOSSIER_DONNEES / "sign-in-attempts"),
+    "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+    "LOCATION": "probant_sign_in_attempts",
     "TIMEOUT": 15 * 60,
     "OPTIONS": {"MAX_ENTRIES": 20000},  # au-delà, Django efface un tiers des compteurs au hasard
 }

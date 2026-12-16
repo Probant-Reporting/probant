@@ -54,6 +54,8 @@
  "cadre.erreur.500.titre": "Errore del server",
  "cadre.erreur.503.stockage.texte": "Il server non può salvare nulla (il disco è pieno o protetto da scrittura). Lo strumento non ha salvato l'ultima azione, nemmeno in parte. Informare l'amministratore dello strumento. Quando lo spazio sarà di nuovo disponibile, riprovare.",
  "cadre.erreur.503.stockage.titre": "Salvataggio non possibile per ora",
+ "cadre.erreur.503.s3.titre": "File non raggiungibili per ora",
+ "cadre.erreur.503.s3.texte": "Lo strumento non raggiunge lo spazio di archiviazione dei suoi file (giustificativi, logo, importazioni, esportazioni). Non ha salvato l'ultima azione, nemmeno in parte. Riprovare tra qualche minuto. Se il problema continua, informare l'amministratore dello strumento.",
  "cadre.erreur.accueil": "Torna alla home page",
  "cadre.erreur.code": "Errore {code}",
  "cadre.evitement": "Vai al contenuto",

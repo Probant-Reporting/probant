@@ -2,6 +2,56 @@
 
 Each version has the same three parts: `Highlights`, `For IT`, and `Security`. The newest version is first.
 
+## 1.1.2 — 2026-12-15
+
+### Highlights
+
+- KPI sheet: changing a calculated KPI to an entered type now works in one save. The tool removes the formula. Before,
+  the save was refused with a message in the formula block, which is hidden as soon as you choose another type, so
+  nothing seemed to happen.
+- Data entry: a row where you can enter a value above the level of the KPI, with no value entered there yet, is a
+  total. It now shows only with **Display › Show calculated and consolidated KPIs**, like the other totals. A row with a
+  value entered at this level always shows. The file to fill in for an import keeps these rows.
+- If the storage of the files does not answer, the person sees a clear message and the tool saves nothing, not even
+  in part (option below).
+
+### For IT
+
+- New option for a platform that starts the application from scratch at each deploy and does not keep `/data`: the
+  uploaded files (evidence, logo, imports in progress, large exports) go to a private bucket of an S3-compatible
+  storage. Variables `FILES_S3_BUCKET`, `FILES_S3_ENDPOINT`, `FILES_S3_REGION`, `FILES_S3_PREFIX`,
+  `FILES_S3_ACCESS_KEY_ID`, `FILES_S3_SECRET_ACCESS_KEY`, `FILES_S3_ADDRESSING_STYLE`. Off by default; not in the
+  all-in-one version. One bucket or one prefix per installation, never shared: the tool marks the prefix with the
+  identifier of the installation and does not start on a prefix of another installation. The access key needs
+  `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:AbortMultipartUpload`, and `s3:ListBucket` on the prefix.
+  `/sante/` answers 503 when the bucket does not answer. Installation guide, “Store the files in S3”.
+- With this option, the backups go to the bucket too, under `<prefix>/backups/`: the archives of each space and of
+  the account registry, the history of the restores, the mark of a restore in progress, the results of the night
+  check. The archive format and its signature do not change; a backup made on disk restores into the bucket, and the
+  reverse. A restore interrupted by a deploy is finished at the next start, as on disk. `backup --list` and
+  `restore <name>` use the bucket. The external copy still works: it copies the archives from the bucket to its own
+  destination.
+- New section of the installation guide, “Install on a platform where the application is disposable”: PostgreSQL,
+  fixed secret key, `FILES_S3_*`, several copies of the application, monitoring with `/sante/`.
+- **Administration › Settings › Health** shows where the files and the backups are (folder, or bucket and prefix), and
+  says so when the bucket does not answer.
+- If you turn the option on while files are still in `/data/files`, the tool moves nothing: the start-up summary has a
+  `WARNING` line with the number of files and what to do, and **Administration › Settings › Health** shows them. Copy
+  them to the bucket with the same folders.
+- Still in `/data` with this option: the key of the AI assistant (the administrator enters it again after a deploy),
+  the signs of life of the background tasks (written again at each start), and temporary files.
+- The count of failed sign-ins moves from `/data/sign-in-attempts/` to the database (shared account registry): it
+  stays after a redeploy and all the copies of the application share it. One additive database migration
+  (`espaces 0005`). You can delete the old `sign-in-attempts/` folder.
+
+### Security
+
+- The bucket stays private: the browser never receives an address of the bucket. Every file goes through the tool,
+  with the same permissions and the same headers as on disk. The tool never overwrites a file. The log gives the cause
+  of an error of the storage, never the secret key.
+- The count of failed sign-ins (20 on one account, 15 minutes) now stays after a redeploy and is shared by all the
+  copies of the application. Failures that arrive at the same instant can count as one, as before.
+
 ## 1.1.1 — 2026-11-26
 
 ### Highlights

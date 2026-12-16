@@ -5,9 +5,15 @@ dépôt, dépôt en morceaux, lecture, taille (HEAD), suppression, liste (``list
 
 Pannes à la demande : ``refus`` (opérations refusées en 403 AccessDenied : « PUT », « DELETE »…), ``pannes`` (les N
 prochaines requêtes répondent 503), ``couper_apres`` (connexion coupée après N octets reçus d'un dépôt, une fois),
-``compartiment`` absent, ``garder`` faux (seulement taille et empreinte : grosses archives)."""
+``compartiment`` absent, ``garder`` faux (seulement taille et empreinte : grosses archives).
+
+Fichiers déposés (``espaces/stockage.py``) : dépôt conditionnel (« If-None-Match: * » : 412 si le nom est pris, en un
+envoi comme à la fin d'un envoi en morceaux ; ``sans_condition`` : service qui ne le connaît pas, 501 NotImplemented),
+date de dernière modification (« Last-Modified ») et type du contenu rendus par HEAD et GET."""
+import email.utils
 import hashlib
 import threading
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -17,8 +23,9 @@ ID, SECRET = "PROBANTTESTKEY", "secret-de-test-du-faux-stockage-0123456789"
 
 
 class Objet:
-    def __init__(self, contenu, sha, taille, meta):
+    def __init__(self, contenu, sha, taille, meta, type_="application/zip", date=None):
         self.contenu, self.sha, self.taille, self.meta = contenu, sha, taille, meta
+        self.type, self.date = type_, date if date is not None else time.time()
 
 
 class FauxS3:
@@ -26,6 +33,7 @@ class FauxS3:
         self.compartiment, self.page, self.garder = compartiment, page, True
         self.objets, self.envois, self.requetes = {}, {}, []
         self.refus, self.pannes, self.couper_apres, self.signatures_refusees = set(), 0, None, 0
+        self.sans_condition = False
         self.verrou = threading.Lock()
         faux = self
 
@@ -80,6 +88,12 @@ class FauxS3:
                 if self.command in faux.refus:
                     return self.erreur(403, "AccessDenied")
                 p = dict(params)
+                condition = self.headers.get("if-none-match") == "*" and (
+                    (self.command == "PUT" and "uploadId" not in p) or (self.command == "POST" and "uploadId" in p))
+                if condition and faux.sans_condition:
+                    return self.erreur(501, "NotImplemented")
+                if condition and cle in faux.objets:
+                    return self.erreur(412, "PreconditionFailed")
                 if not cle:
                     return self.liste(p)
                 if self.command == "PUT" and "uploadId" in p:
@@ -90,7 +104,7 @@ class FauxS3:
                     return self.repondre(200, entetes={"ETag": f'"{hashlib.md5(corps).hexdigest()}"'})  # noqa: S324
                 if self.command == "PUT":
                     faux.objets[cle] = Objet(corps if faux.garder else None, hashlib.sha256(corps).hexdigest(), len(corps),
-                                             self.headers.get(S.META_SHA))
+                                             self.headers.get(S.META_SHA), self.headers.get("content-type") or "")
                     return self.repondre(200, entetes={"ETag": '"x"'})
                 if self.command == "POST" and "uploads" in p:
                     ident = f"envoi-{len(faux.envois) + 1}"
@@ -122,7 +136,8 @@ class FauxS3:
                     return self.repondre(204)
                 if o is None:
                     return self.erreur(404, "NoSuchKey")
-                entetes = {"Content-Type": "application/zip", **({S.META_SHA: o.meta} if o.meta else {})}
+                entetes = {"Content-Type": o.type, "Last-Modified": email.utils.formatdate(o.date, usegmt=True),
+                           **({S.META_SHA: o.meta} if o.meta else {})}
                 if self.command == "HEAD":
                     self.send_response(200)
                     for k, v in entetes.items():

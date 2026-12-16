@@ -22,6 +22,7 @@ from django.utils import timezone
 
 from collecte import dates_courtes as DC
 from espaces import contexte as ESP
+from espaces import stockage as S3
 
 from . import sauvegardes as SV
 from .libelles import libelle
@@ -169,7 +170,8 @@ def _sauvegarde_illisible(archive):
     from collecte import controle_donnees as CD
 
     try:
-        SV.lire_descriptif(archive.chemin)
+        if archive.chemin.is_file() or archive.taille_s3 is None:  # dans le seau sans copie locale : contrôle de la nuit
+            SV.lire_descriptif(archive.chemin)
     except SV.ErreurSauvegarde:
         return True
     r = CD.dernier() or {}
@@ -239,12 +241,28 @@ def constats(permis, https=None, codes=None):
     else:
         sortie.append(ligne_sante("base", BON, libelle("admin.sante.base.bon", genre=genre)))
 
-    # dossier des fichiers (preuves, logo) modifiable
-    if etat["stockage"] != "ok":
+    # fichiers déposés (preuves, logo…) : modifiables, ou seau S3 qui répond ; le détail pour l'IT dit où sont rangés
+    # les fichiers et les sauvegardes (dossier, ou seau et préfixe : jamais de secret)
+    ou = (f"files: {S3.emplacement_fichiers(ici)}; backups: {SV.emplacement()}" if permis else "")
+    if etat["stockage"].startswith("S3"):
+        sortie.append(ligne_sante("fichiers", PANNE, libelle("admin.sante.fichiers.s3_panne"),
+                                  libelle("admin.sante.fichiers.s3_panne_quoi"), f"{etat['stockage']}; {ou}" if permis else "",
+                                  alerte="panne"))
+    elif etat["stockage"] != "ok":
         sortie.append(ligne_sante("fichiers", PANNE, libelle("admin.sante.fichiers.panne"), libelle("admin.sante.fichiers.panne_quoi"),
                              etat["stockage"] if permis else "", alerte="panne"))
+    elif S3.s3_actif():
+        # garde-fou : fichiers restés dans le dossier des données, que l'outil ne lit plus depuis le stockage S3
+        restes = {c: SV.fichiers_restes_sur_disque(c) for c in mesure["codes"]}
+        n = sum(restes.values())
+        if n:
+            detail = "; ".join(f"{ESP.dossier_medias(c)} ({k})" for c, k in restes.items() if k) if permis else ""
+            sortie.append(ligne_sante("fichiers", A_REGARDER, libelle("admin.sante.fichiers.restes", n=n),
+                                      libelle("admin.sante.fichiers.restes_quoi"), detail))
+        else:
+            sortie.append(ligne_sante("fichiers", BON, libelle("admin.sante.fichiers.s3"), detail=ou))
     else:
-        sortie.append(ligne_sante("fichiers", BON, libelle("admin.sante.fichiers.bon")))
+        sortie.append(ligne_sante("fichiers", BON, libelle("admin.sante.fichiers.bon"), detail=ou))
 
     # sauvegarde de cet espace : la dernière, son âge, la sauvegarde automatique (échec noté par le planificateur)
     from .models import Instance

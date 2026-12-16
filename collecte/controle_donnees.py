@@ -229,19 +229,29 @@ def _preuves(constats):
 
     from .models import Preuve
 
+    from espaces import stockage as ST
+
     racine = ESP.dossier_medias()
+    dans_s3 = None
+    if ST.s3_actif():  # fichiers dans le stockage S3 : une seule liste de l'espace, au lieu du disque
+        st = ST.stockage()
+        dans_s3 = {os.path.normpath(rel) for rel, _ in st.lister(PREUVES)}
+        racine = f"S3 {st.base()}"
     manquantes, connues = [], set()
     for pk, nom, nom_fichier, kid, oid in Preuve.objects.values_list("pk", "fichier", "nom_fichier", "reponse__kpi_id",
                                                                      "reponse__organisation__nom").order_by("pk"):
         connues.add(os.path.normpath(nom or ""))
-        if not nom or not (racine / nom).is_file():
+        present = (os.path.normpath(nom) in dans_s3) if (nom and dans_s3 is not None) else bool(nom) and (racine / nom).is_file()
+        if not nom or not present:
             manquantes.append(f"{kid} · {oid}: {nom or nom_fichier or pk}")
     if manquantes:
         constats.append(_constat("evidence_missing", ERREUR, manquantes,
                                  "{n} evidence file(s) recorded in the database but missing from the disk (" + str(racine) + ")"))
     orphelins = []
-    dossier = racine / PREUVES
-    if dossier.is_dir():
+    if dans_s3 is not None:
+        orphelins = [Path(rel).as_posix() for rel in sorted(dans_s3 - connues)]
+    dossier = None if dans_s3 is not None else racine / PREUVES
+    if dossier is not None and dossier.is_dir():
         for chemin, _, fichiers in os.walk(dossier):
             for f in fichiers:
                 rel = os.path.normpath(os.path.relpath(os.path.join(chemin, f), racine))
@@ -358,6 +368,7 @@ def _sauvegarde(constats):
         return
     a = liste[0]
     try:
+        SV.rapatrier(a.chemin)  # stockage S3 : l'archive du seau est relue entière, comme sur disque
         d = SV.lire_descriptif(a.chemin)
         with zipfile.ZipFile(a.chemin) as z:
             abime = z.testzip()
@@ -435,8 +446,10 @@ def fichier(code=None):
 
 def resultats():
     """Derniers résultats gardés de l'espace courant, le plus récent d'abord ([] si aucun ou illisible)."""
-    try:
-        donnees = json.loads(fichier().read_text(encoding="utf-8"))
+    from parametres import sauvegardes as SV
+
+    try:  # stockage S3 : dans le seau (survit au redéploiement), sinon sur le disque
+        donnees = json.loads(SV.lire_etat_sauvegardes(fichier()) or "")
     except (OSError, ValueError):
         return []
     liste = [r for r in donnees.get("results", []) if isinstance(r, dict) and r.get("date")] if isinstance(donnees, dict) else []
@@ -451,11 +464,18 @@ def dernier():
 def enregistrer(resultat):
     """Ajoute un résultat au fichier de l'espace (les ``GARDES`` derniers), écrit d'un coup (fichier partiel puis
     renommé : jamais à moitié écrit)."""
+    from parametres import sauvegardes as SV
+    from parametres import sauvegardes_s3 as S3
+
     f = fichier()
     f.parent.mkdir(parents=True, exist_ok=True)
     liste = [resultat] + resultats()
+    texte = json.dumps({"results": liste[:GARDES]}, ensure_ascii=False, indent=1, default=str)
+    if S3.actif():
+        SV.ecrire_etat_sauvegardes(f, texte)
+        return
     partiel = f.with_name(f".{f.name}.{os.getpid()}.partiel")
-    partiel.write_text(json.dumps({"results": liste[:GARDES]}, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    partiel.write_text(texte, encoding="utf-8")
     os.replace(partiel, f)
 
 

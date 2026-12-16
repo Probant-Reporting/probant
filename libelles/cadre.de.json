@@ -54,6 +54,8 @@
  "cadre.erreur.500.titre": "Serverfehler",
  "cadre.erreur.503.stockage.texte": "Der Server kann nichts speichern (der Datenträger ist voll oder schreibgeschützt). Das Tool hat Ihre letzte Aktion nicht gespeichert, auch nicht teilweise. Informieren Sie die Administration des Tools. Versuchen Sie es erneut, sobald wieder Speicherplatz frei ist.",
  "cadre.erreur.503.stockage.titre": "Speichern ist im Moment nicht möglich",
+ "cadre.erreur.503.s3.titre": "Dateien sind im Moment nicht erreichbar",
+ "cadre.erreur.503.s3.texte": "Das Tool erreicht den Speicher seiner Dateien nicht (Nachweise, Logo, Importe, Exporte). Ihre letzte Aktion wurde nicht gespeichert, auch nicht teilweise. Versuchen Sie es in einigen Minuten erneut. Wenn das Problem bleibt, informieren Sie die Administration des Tools.",
  "cadre.erreur.accueil": "Zurück zur Startseite",
  "cadre.erreur.code": "Fehler {code}",
  "cadre.evitement": "Zum Inhalt springen",

@@ -298,6 +298,8 @@
  "saisie.erreur.alerte_inconnue": "Avviso sconosciuto.",
  "saisie.erreur.choisir_fichier": "Scegliere un file.",
  "saisie.erreur.preuve_non_enregistree": "Lo strumento non può salvare il giustificativo sul server (disco pieno o cartella protetta). Nulla è cambiato. Informare l'amministratore dello strumento.",
+ "saisie.erreur.preuve_s3": "Lo strumento non raggiunge ora lo spazio di archiviazione dei file. Non ha salvato il giustificativo e nulla è cambiato. Riprovare tra qualche minuto. Se il problema continua, informare l'amministratore dello strumento.",
+ "saisie.erreur.preuve_s3_refus": "Lo spazio di archiviazione dei file ha rifiutato di salvare il giustificativo e nulla è cambiato. Informare l'amministratore dello strumento: l'IT deve verificare l'accesso allo spazio di archiviazione.",
  "saisie.erreur.justifier_interdit": "Non è possibile giustificare questo avviso.",
  "saisie.erreur.preuve_hors_perimetre": "Questo giustificativo è fuori dal proprio ambito.",
  "saisie.erreur.referentiel_hors_perimetre": "Questo quadro di riferimento non riguarda la persona.",

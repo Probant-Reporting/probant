@@ -380,6 +380,11 @@ class KPIForm(forms.ModelForm):
 
     def clean(self):
         donnees = super().clean()
+        type_saisie = donnees.get("type_saisie")
+        if type_saisie is not None and type_saisie.comportement != "calcul" and (donnees.get("formule") or "").strip():
+            # KPI qui n'est plus calculé : la formule (cachée dans la fiche dès qu'on choisit un autre type) est retirée,
+            # au lieu d'un refus « Seul un KPI calculé peut avoir une formule » affiché dans le bloc caché
+            donnees["formule"] = ""  # (le changement de type demande déjà la confirmation quand le KPI a des valeurs)
         if donnees.get("unite") is not None and donnees["unite"].entier:
             donnees["decimales"] = 0  # unité « nombre entier » (comptage) : pas de décimales
             n = nb_valeurs_decimales([self.instance.pk]) if self.instance.pk and "unite" in self.changed_data else 0

@@ -1882,6 +1882,7 @@
  "admin.sauvegarde.transaction": "Backup non possibile durante una transazione in corso.",
  "admin.sauvegarde.base_abimee": "Il database è danneggiato, quindi lo strumento ha rifiutato il backup. Gli archivi validi sono conservati. L'IT deve ripristinare l'ultimo backup valido (docs/installation.md, «Troubleshooting»). Dettaglio: {detail}",
  "admin.sauvegarde.disque_plein": "Spazio su disco insufficiente per scrivere il backup in {dossier} ({libre} liberi). Lo strumento non ha conservato nulla. L'IT deve liberare spazio su disco (copiare altrove i vecchi archivi o usare un disco più grande).",
+ "admin.sauvegarde.s3": "Lo strumento non può usare lo spazio di archiviazione S3 dei file (nessuna risposta, accesso negato o cartella di un'altra installazione). Non ha conservato né cambiato nulla. Avvisate il team IT: il registro del server indica la causa.",
  "admin.sauvegarde.disque_plein_restauration": "Spazio su disco insufficiente per estrarre l'archivio ({libre} liberi). Il ripristino è annullato e nulla è cambiato. Contattare il team IT.",
  "admin.sauvegarde.restauration_en_cours": "Un ripristino è già in corso oppure è stato interrotto. Lo strumento lo termina al prossimo riavvio (IT: «docker compose restart web»).",
  "admin.sauvegarde.version_recente": "Backup creato con una versione più recente dello strumento ({version}): aggiornare lo strumento prima di ripristinarlo.",
@@ -2728,6 +2729,14 @@
  "admin.sante.fichiers.bon": "Lo strumento può salvare i giustificativi e gli altri file.",
  "admin.sante.fichiers.panne": "Lo strumento non può salvare file: nessuno può aggiungere giustificativi.",
  "admin.sante.fichiers.panne_quoi": "Avvisate il team IT: lo strumento deve poter scrivere nella sua cartella dei dati.",
+ "admin.sante.fichiers.s3": "Lo strumento conserva i suoi file (giustificativi, logo, importazioni, esportazioni) nello spazio di archiviazione S3 configurato dall'IT.",
+ "admin.sante.fichiers.s3_panne": "Lo spazio di archiviazione dei file (S3) non risponde o rifiuta le richieste: nessuno può aggiungere o aprire giustificativi, e i backup non riescono.",
+ "admin.sante.fichiers.s3_panne_quoi": "Avvisate il team IT: lo spazio di archiviazione S3 deve rispondere, con gli accessi configurati per lo strumento (impostazioni FILES_S3_*).",
+ "admin.sante.fichiers.restes": {
+  "one": "1 file (giustificativo o logo) è ancora nella cartella dei dati, ma ora lo strumento legge i suoi file nello spazio di archiviazione S3: non lo trova più.",
+  "other": "{n} file (giustificativi, logo) sono ancora nella cartella dei dati, ma ora lo strumento legge i suoi file nello spazio di archiviazione S3: non li trova più."
+ },
+ "admin.sante.fichiers.restes_quoi": "Avvisate il team IT: copiare questi file nello spazio di archiviazione S3 con le stesse cartelle (guida di installazione, «Store the files in S3»), poi eliminarli dalla cartella dei dati.",
  "admin.sante.sauvegarde.titre": "Ultimo backup",
  "admin.sante.sauvegarde.aucune": "Questo spazio non ha ancora nessun backup.",
  "admin.sante.sauvegarde.aucune_quoi": "Fate subito un backup in Hosting.",

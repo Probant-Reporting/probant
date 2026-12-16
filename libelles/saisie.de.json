@@ -298,6 +298,8 @@
  "saisie.erreur.alerte_inconnue": "Unbekannter Hinweis.",
  "saisie.erreur.choisir_fichier": "Wählen Sie eine Datei.",
  "saisie.erreur.preuve_non_enregistree": "Das Tool kann die Nachweisdatei nicht auf dem Server speichern (Datenträger voll oder geschützter Ordner). Es wurde nichts geändert. Informieren Sie die Administration des Tools.",
+ "saisie.erreur.preuve_s3": "Das Tool erreicht den Dateispeicher im Moment nicht. Die Nachweisdatei wurde nicht gespeichert, und es wurde nichts geändert. Versuchen Sie es in einigen Minuten erneut. Wenn das Problem bleibt, informieren Sie die Administration des Tools.",
+ "saisie.erreur.preuve_s3_refus": "Der Dateispeicher hat das Speichern der Nachweisdatei abgelehnt, und es wurde nichts geändert. Informieren Sie die Administration des Tools: Die IT muss den Zugriff auf den Speicher prüfen.",
  "saisie.erreur.justifier_interdit": "Sie können diesen Hinweis nicht begründen.",
  "saisie.erreur.preuve_hors_perimetre": "Dieser Nachweis liegt außerhalb Ihres Bereichs.",
  "saisie.erreur.referentiel_hors_perimetre": "Dieser Berichtsrahmen betrifft Sie nicht.",

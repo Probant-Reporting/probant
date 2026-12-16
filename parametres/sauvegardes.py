@@ -20,12 +20,14 @@ import json
 import logging
 import os
 import re
+import secrets
 import shutil
+import socket
 import sqlite3
 import tempfile
 import time
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from django.apps import apps
@@ -42,6 +44,9 @@ from .libelles import libelle
 from .rangement import EXPORTS, IMPORTS
 from collecte.statistiques_postgresql import statistiques_a_jour
 from espaces import contexte as ESP
+from espaces import stockage as ST
+
+from . import sauvegardes_s3 as S3
 from espaces.migrations_renommees import autres_bases, harmoniser, paires_actuelles
 
 journal = logging.getLogger("reporting.sauvegarde")
@@ -100,6 +105,7 @@ class ErreurSauvegarde(Exception):
 @dataclass
 class Archive:
     chemin: Path
+    taille_s3: int | None = field(default=None, compare=False)  # archive du seau pas encore recopiée sur le disque
 
     @property
     def nom(self):
@@ -107,6 +113,8 @@ class Archive:
 
     @property
     def taille(self):
+        if self.taille_s3 is not None and not self.chemin.is_file():
+            return self.taille_s3
         return self.chemin.stat().st_size
 
     @property
@@ -131,18 +139,97 @@ def dossier():
 
 
 def archives():
-    """Archives du dossier des sauvegardes, la plus récente d'abord."""
+    """Archives du dossier des sauvegardes, la plus récente d'abord. Stockage S3 : celles du seau (``sauvegardes_s3``),
+    qui fait foi ; leur fichier local n'existe peut-être pas encore (``archive`` le recopie)."""
     d = dossier()
+    if S3.actif():
+        return sorted((Archive(d / n, taille_s3=t) for n, t in S3.lister(d) if NOM.match(n)),
+                      key=lambda a: (_horodatage(a.nom), a.nom), reverse=True)
     if not d.is_dir():
         return []
     return sorted((Archive(p) for p in d.iterdir() if NOM.match(p.name) and p.is_file()), key=lambda a: (_horodatage(a.nom), a.nom), reverse=True)
 
 
 def archive(nom):
-    """Archive par son nom (refusé s'il ne suit pas le modèle : pas de chemin arbitraire)."""
-    if not NOM.match(nom or "") or not (dossier() / nom).is_file():
+    """Archive par son nom (refusé s'il ne suit pas le modèle : pas de chemin arbitraire). Stockage S3 : recopiée du
+    seau sur le disque local si elle n'y est pas, puis lue par le code de toujours (contrôles et signature compris)."""
+    if not NOM.match(nom or ""):
+        raise ErreurSauvegarde(libelle("admin.sauvegarde.introuvable", nom=nom))
+    if not rapatrier(dossier() / nom):
         raise ErreurSauvegarde(libelle("admin.sauvegarde.introuvable", nom=nom))
     return Archive(dossier() / nom)
+
+
+def emplacement(d=None):
+    """Où sont les archives de l'espace courant, pour l'IT : le dossier, ou « S3 bucket "…", prefix "…" » (jamais de
+    secret)."""
+    d = Path(d or dossier())
+    if not S3.actif():
+        return str(d)
+    r = ST.reglage_s3()
+    sous = S3.rel(d)
+    return f'S3 bucket "{r["compartiment"]}", prefix "{S3.base()}{sous + "/" if sous else ""}"'
+
+
+def rapatrier(chemin):
+    """Vrai si l'archive ``chemin`` (du dossier des sauvegardes) est sur le disque, recopiée du seau au besoin.
+    Seau injoignable : ``ErreurSauvegarde`` claire."""
+    chemin = Path(chemin)
+    if not S3.actif():
+        return chemin.is_file()
+    try:
+        return S3.rapatrier(chemin)
+    except ValueError:  # hors du dossier des sauvegardes
+        return False
+    except OSError as e:
+        journal.error("Backup %s not read from the S3 storage: %s", chemin.name, e)
+        raise ErreurSauvegarde(libelle("admin.sauvegarde.s3")) from e
+
+
+def _publier(chemin):
+    """Stockage S3 : dépose l'archive terminée ``chemin`` dans le seau ; un échec la retire du disque (jamais une
+    archive locale seulement : elle disparaîtrait au redéploiement sans que la liste l'ait jamais montrée)."""
+    if not S3.actif():
+        return
+    try:
+        if not S3.publier(chemin):
+            journal.info("Backup %s: an archive of the same name is already in the S3 storage (kept)", Path(chemin).name)
+    except BaseException:
+        Path(chemin).unlink(missing_ok=True)
+        raise
+
+
+def _supprimer_archive(chemin):
+    if S3.actif():
+        S3.retirer(chemin)
+    else:
+        Path(chemin).unlink()
+
+
+# ---------------------------------------------------------------- petits états du dossier des sauvegardes
+def lire_etat_sauvegardes(f):
+    """Texte d'un état du dossier des sauvegardes (restauration en cours, historique, échec de la sauvegarde
+    automatique, résultats du contrôle de la nuit), ou None : dans le seau avec le stockage S3 (il survit au
+    redéploiement et tous les exemplaires le voient), sinon sur le disque."""
+    if S3.actif():
+        return S3.lire_etat(f)
+    try:
+        return Path(f).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return None
+
+
+def ecrire_etat_sauvegardes(f, texte):
+    if S3.actif():
+        S3.ecrire_etat(f, texte)
+    else:
+        _ecrire_atomique(f, texte)
+
+
+def _effacer_etat(f):
+    if S3.actif():
+        S3.effacer_etat(f)
+    Path(f).unlink(missing_ok=True)
 
 
 def migrations_appliquees():
@@ -258,9 +345,7 @@ def creer(motif="", format_base=None, accepter_abimee=False):
                     exporter_json(f, sans_mots_de_passe=True)
                     tables, migrations = comptes(), migrations_appliquees()
                 z.write(sortie, BASE_JSON)
-            for chemin, rel in _fichiers_deposes():
-                z.write(chemin, f"{FICHIERS_ARCHIVE}{rel}")
-                nb_fichiers += 1
+            nb_fichiers = _archiver_fichiers_deposes(z)
             maintenant = timezone.localtime()
             descriptif = {
                 "format": FORMAT, "outil": OUTIL, "version": settings.VERSION, "date": maintenant.isoformat(),
@@ -277,10 +362,14 @@ def creer(motif="", format_base=None, accepter_abimee=False):
             z.writestr(DESCRIPTIF, json.dumps(descriptif, ensure_ascii=False, indent=1))
         nom = _nom_libre(d, "backup", maintenant, motif)
         os.replace(partiel, d / nom)
+        _publier(d / nom)
     except OSError as e:
         if getattr(e, "errno", None) in (errno.ENOSPC, errno.EDQUOT):
             raise ErreurSauvegarde(libelle("admin.sauvegarde.disque_plein", dossier=str(d),
                                            libre=taille_lisible(_place_libre(d)))) from e
+        if isinstance(e, ST.ErreurStockage):  # fichiers dans S3 illisibles : aucune archive incomplète gardée
+            journal.error("Backup not made: %s", e)  # cause technique au journal seulement
+            raise ErreurSauvegarde(libelle("admin.sauvegarde.s3")) from e
         raise
     finally:
         if partiel.exists():
@@ -389,10 +478,12 @@ TEMPORAIRE = "reporting-backup-"
 
 
 def _nom_libre(d, prefixe, maintenant, motif):
-    """« backup-20261101-023000-auto.zip » ; deux sauvegardes dans la même seconde : la seconde suivante."""
+    """« backup-20261101-023000-auto.zip » ; deux sauvegardes dans la même seconde : la seconde suivante (noms du seau
+    compris, avec le stockage S3)."""
+    pris = {n for n, _ in S3.lister(d)} if S3.actif() else set()
     while True:
         nom = f"{prefixe}-{maintenant:%Y%m%d-%H%M%S}{'-' + motif if motif else ''}.zip"
-        if not (d / nom).exists():
+        if not (d / nom).exists() and nom not in pris:
             return nom
         maintenant += datetime.timedelta(seconds=1)
 
@@ -507,6 +598,7 @@ def derniere_archive_saine():
         if "damaged" in a.motif:
             continue
         try:
+            rapatrier(a.chemin)  # stockage S3 : recopiée du seau
             if lire_descriptif(a.chemin).get("integrite", "ok") in ("ok", "not checked"):
                 return a
         except ErreurSauvegarde:
@@ -663,8 +755,8 @@ def _touche_un_protege(chemin, proteges):
     return any(p == c or c in p.parents for p in proteges)
 
 
-def _fichiers_deposes():
-    racine = ESP.dossier_medias()
+def _fichiers_deposes(racine=None):
+    racine = ESP.dossier_medias() if racine is None else Path(racine)
     if not racine.is_dir():
         return
     proteges = _proteges(racine)
@@ -677,6 +769,44 @@ def _fichiers_deposes():
             if p.resolve() in proteges or DEPOT_PARTIEL.match(n):
                 continue
             yield p, (rel_dossier / n).as_posix()
+
+
+def fichiers_restes_sur_disque(code=None):
+    """Garde-fou du stockage S3 : nombre de fichiers déposés (preuves, logo) restés dans le dossier local de l'espace
+    ``code`` alors que l'outil lit désormais ses fichiers dans S3 (il ne les trouve plus) ; 0 sans S3. Mêmes règles que
+    la sauvegarde sur disque (ni imports en attente, ni gros exports, ni chemins protégés). Signalé au démarrage
+    (``demarrage``) et par la page Santé ; rien n'est déplacé ni effacé."""
+    if not ST.s3_actif():
+        return 0
+    try:
+        return sum(1 for _ in _fichiers_deposes(ESP.dossier_medias(code)))
+    except OSError:
+        return 0
+
+
+def _archiver_fichiers_deposes(z):
+    """Fichiers déposés de l'espace courant écrits dans l'archive ``z`` (sous ``FICHIERS_ARCHIVE``) ; renvoie leur
+    nombre. Sur disque : ``_fichiers_deposes``. Dans S3 (``espaces/stockage.py``) : lus dans le stockage, un à la fois,
+    sous le même nom relatif, sans les dossiers jamais sauvegardés (``EXCLUS``) : l'archive a le même format, elle se
+    restaure sur disque comme dans S3."""
+    n = 0
+    if not ST.s3_actif():
+        for chemin, rel in _fichiers_deposes():
+            z.write(chemin, f"{FICHIERS_ARCHIVE}{rel}")
+            n += 1
+        return n
+    stockage = ST.stockage()
+    for rel, _ in sorted(stockage.lister()):
+        if rel.split("/", 1)[0] in EXCLUS or not ST.nom_sur(rel):
+            continue
+        try:
+            source = stockage.open(rel, "rb")
+        except FileNotFoundError:  # retiré entre la liste et la lecture (preuve retirée) : comme sur disque
+            continue
+        with source, z.open(f"{FICHIERS_ARCHIVE}{rel}", "w", force_zip64=True) as dest:
+            shutil.copyfileobj(source, dest, 1024 * 1024)
+        n += 1
+    return n
 
 
 def avant_derniere_mise_a_jour(chemins):
@@ -714,7 +844,7 @@ def tourner(conserver=None):
     for a in [a for a in liste if a not in futures][max(conserver, 1):]:
         if a.chemin in garder:
             continue
-        a.chemin.unlink()
+        _supprimer_archive(a.chemin)
         supprimees.append(a.nom)
     if supprimees:
         journal.info("Rotation: %s old backup(s) deleted (%s kept)", len(supprimees), conserver)
@@ -844,10 +974,12 @@ def deposer(fichier, autre_installation_permise=False):
             return SA.ranger(partiel)
         controler_signature(partiel)  # seules les archives de cette installation, intactes, entrent dans la liste
         nom = f"backup-{timezone.localtime():%Y%m%d-%H%M%S}-uploaded.zip"
-        while (d / nom).exists():
+        pris = {n for n, _ in S3.lister(d)} if S3.actif() else set()
+        while (d / nom).exists() or nom in pris:
             time.sleep(1)
             nom = f"backup-{timezone.localtime():%Y%m%d-%H%M%S}-uploaded.zip"
         os.replace(partiel, d / nom)
+        _publier(d / nom)
     finally:
         if partiel.exists():
             partiel.unlink()
@@ -867,11 +999,11 @@ def _historique():
 
 def historique_restaurations():
     """Restaurations passées, la plus récente d'abord : [{date, archive, date_sauvegarde, version, avant, par, origine}]."""
-    f = _historique()
-    if not f.is_file():
+    texte = lire_etat_sauvegardes(_historique())
+    if texte is None:
         return []
     sortie = []
-    for ligne in f.read_text(encoding="utf-8").splitlines():
+    for ligne in texte.splitlines():
         try:
             e = json.loads(ligne)
             e["date"] = datetime.datetime.fromisoformat(e["date"])
@@ -888,6 +1020,9 @@ def _noter_restauration(chemin, d, avant, par, origine, autre_installation=False
     if autre_installation:  # archive sans signature valide de cette installation, restaurée depuis l'écran
         e["autre_installation"] = True
         e["installation"] = str(d.get("installation") or "")[:200]
+    if S3.actif():  # dans le seau : relu, complété, réécrit (une restauration à la fois)
+        S3.ecrire_etat(_historique(), (S3.lire_etat(_historique()) or "") + json.dumps(e, ensure_ascii=False) + "\n")
+        return
     with open(_historique(), "a", encoding="utf-8") as f:
         f.write(json.dumps(e, ensure_ascii=False) + "\n")
 
@@ -908,21 +1043,111 @@ EN_COURS = ".restore-in-progress.json"  # dans le dossier des sauvegardes : rest
 NOUVEAUX, ANCIENS_FICHIERS = ".restore-new", ".restore-old"  # dossiers de passage dans le dossier des fichiers
 
 
-def restauration_en_cours(code=None):
-    """Restauration commencée et pas terminée (arrêt brutal, serveur tué) : {archive, avant, par, origine, date…},
-    sinon None. Elle est terminée au démarrage suivant (``reprendre_restauration``)."""
+# Repère signé (HMAC-SHA256, secret de l'installation, comme les archives) : ce qui dit QUOI restaurer et avec quels
+# contrôles (archive, archive d'avant, options, empreinte, jeton). Hors signature : qui restaure et s'il vit encore
+# (processus, machine, signe de vie). Avec le stockage S3, le repère est dans le seau, que d'autres peuvent écrire :
+# un repère sans signature valide n'est jamais repris (``reprendre_restauration``), il est signalé.
+SEL_REPERE = "probant.restore-marker.v1"
+HORS_SIGNATURE = {"pid", "machine", "vie", SIGNATURE}
+VIE, VIE_MAX = 60, 300  # S3 : signe de vie du repère toutes les VIE secondes ; au-delà de VIE_MAX, restauration abandonnée
+TERMINEE = "restauration-terminee:"  # S3 : marque d'une restauration terminée (registre commun, cache « connexion »)
+_recents_repere = {}  # /sante/ : repère relu au plus toutes les quelques secondes par espace
+
+
+def _signature_repere(e, secret):
+    from django.utils.crypto import salted_hmac
+
+    contenu = json.dumps({k: v for k, v in e.items() if k not in HORS_SIGNATURE}, sort_keys=True, ensure_ascii=False)
+    return salted_hmac(SEL_REPERE, contenu, secret=secret, algorithm="sha256").hexdigest()
+
+
+def _signer_repere(e):
+    return {**e, SIGNATURE: _signature_repere(e, settings.SECRET_KEY)}
+
+
+def _repere_signe(e):
+    import hmac
+
+    valeur = e.get(SIGNATURE)
+    if not isinstance(valeur, str):
+        return False
+    return any(hmac.compare_digest(valeur, _signature_repere(e, secret))
+               for secret in [settings.SECRET_KEY, *getattr(settings, "SECRET_KEY_FALLBACKS", [])] if secret)
+
+
+def _terminee(e):
+    """S3 : vrai si la restauration de ce repère est déjà terminée (marque écrite dans le registre commun avant
+    l'effacement du repère : un seau en panne juste après la fin ne la fait jamais refaire)."""
+    from django.core.cache import caches
+
+    jeton = e.get("jeton")
     try:
-        return json.loads((ESP.dossier_sauvegardes(code) / EN_COURS).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
+        return bool(jeton) and bool(caches["connexion"].get(TERMINEE + str(jeton)))
+    except Exception:  # noqa: BLE001 - registre injoignable : pas terminée (la reprise relira le registre)
+        return False
+
+
+def restauration_en_cours(code=None, recent=0):
+    """Restauration commencée et pas terminée (arrêt brutal, serveur tué) : {archive, avant, par, origine, date…},
+    sinon None. Elle est terminée au démarrage suivant (``reprendre_restauration``).
+
+    Stockage S3 (repère dans le seau) : jamais None faute de savoir. Seau illisible : {"illisible": True, "erreur"} ;
+    repère sans signature valide : le repère avec « invalide » ; les deux bloquent une autre restauration, sont signalés
+    au démarrage et par /sante/, et ne sont jamais repris. Repère d'une restauration terminée (marque du registre) :
+    effacé, None. ``recent`` (secondes, /sante/) : réponse gardée ce temps-là dans ce processus."""
+    f = ESP.dossier_sauvegardes(code) / EN_COURS
+    if not S3.actif():
+        try:
+            texte = lire_etat_sauvegardes(f)
+            return json.loads(texte) if texte else None
+        except (OSError, ValueError):
+            return None
+    if recent:
+        vu = _recents_repere.get(str(f))
+        if vu is not None and time.monotonic() - vu[0] < recent:
+            return vu[1]
+    try:
+        texte = lire_etat_sauvegardes(f)
+        e = json.loads(texte) if texte else None
+        if e is not None and not isinstance(e, dict):
+            raise ValueError("not an object")
+    except OSError as x:
+        e = {"illisible": True, "erreur": getattr(x, "code", type(x).__name__)}
+    except ValueError:
+        e = {"invalide": True}
+    if e is not None and not e.get("illisible") and not e.get("invalide"):
+        if not _repere_signe(e):
+            e = {**e, "invalide": True}
+        elif _terminee(e):
+            with contextlib.suppress(OSError):
+                _effacer_etat(f)
+            e = None
+    _recents_repere[str(f)] = (time.monotonic(), e)
+    return e
+
+
+def vivant_ailleurs(e):
+    """S3 : repère posé par un autre exemplaire de l'outil dont le signe de vie a moins de ``VIE_MAX`` secondes."""
+    if not S3.actif() or not e or e.get("machine") in (None, socket.gethostname()):
+        return False
+    try:
+        vie = datetime.datetime.fromisoformat(e.get("vie") or e.get("date") or "")
+    except (TypeError, ValueError):
+        return False
+    return (timezone.now() - vie).total_seconds() < VIE_MAX
 
 
 def restauration_abandonnee(code=None):
     """Restauration interrompue dont le processus n'existe plus (processus du serveur tué en pleine restauration, par
     exemple au-delà du délai de gunicorn) : le planificateur la termine sans attendre un redémarrage. Linux / macOS
-    seulement (ailleurs : au démarrage)."""
+    seulement (ailleurs : au démarrage). Stockage S3 : un repère d'un autre exemplaire est abandonné quand son signe de
+    vie a plus de ``VIE_MAX`` secondes ; un repère illisible ou sans signature valide ne l'est jamais."""
     e = restauration_en_cours(code)
-    if not e or os.name != "posix" or not isinstance(e.get("pid"), int):
+    if not e or e.get("illisible") or e.get("invalide"):
+        return False
+    if S3.actif() and e.get("machine") not in (None, socket.gethostname()):  # posé par un autre exemplaire
+        return not vivant_ailleurs(e)
+    if os.name != "posix" or not isinstance(e.get("pid"), int):
         return False
     try:
         os.kill(e["pid"], 0)
@@ -1197,6 +1422,12 @@ def restaurer(chemin, sauvegarder_avant=True, par="", origine="commande", autre_
         for reste in (NOUVEAUX, ANCIENS_FICHIERS):
             shutil.rmtree(ESP.dossier_medias() / reste, ignore_errors=True)
     controler_place(chemin)
+    if ST.s3_actif():  # stockage S3 injoignable ou préfixe d'une autre installation : refusé avant tout changement
+        try:
+            ST.stockage().verifier_installation()
+        except OSError as e:
+            journal.error("Restore refused before any change: %s", e)
+            raise ErreurSauvegarde(libelle("admin.sauvegarde.s3")) from e
     lisible = _base_lisible()
     jetons_avant = empreintes_jetons_mcp() if lisible and _reprise is None else set()
     avant = None
@@ -1238,6 +1469,8 @@ def restaurer(chemin, sauvegarder_avant=True, par="", origine="commande", autre_
             # tout est contrôlé : état actuel sauvegardé, puis seulement remplacé
             if _reprise is not None:
                 avant = Archive(dossier() / _reprise["avant"]) if _reprise.get("avant") else None
+                if avant is not None:
+                    rapatrier(avant.chemin)  # après un redéploiement : recopiée du seau, pour le retour automatique
             elif sauvegarder_avant and lisible and not base_vide():
                 avant = creer("before-restore", accepter_abimee=True)
         except BaseException as e:
@@ -1248,11 +1481,19 @@ def restaurer(chemin, sauvegarder_avant=True, par="", origine="commande", autre_
             if isinstance(e, (zipfile.BadZipFile, sqlite3.Error)):
                 raise ErreurSauvegarde(libelle("admin.sauvegarde.pas_une_sauvegarde", erreur=str(e)[:200])) from e
             raise
-        _ecrire_atomique(repere, json.dumps({
+        if autre_installation and empreinte is None:  # notée dans le repère signé : la reprise relit le même fichier
+            from . import sauvegardes_ailleurs as SA
+
+            empreinte = SA.empreinte(chemin)
+        contenu_repere = _signer_repere({
             "archive": str(chemin.resolve()), "avant": avant.nom if avant else "", "par": par or "", "origine": origine,
             "autre_espace": bool(autre_espace), "reconstruire": bool(reconstruire), "date": timezone.localtime().isoformat(),
-            "pid": os.getpid(), "autre_installation": bool(autre_installation),
-            "restaurateur": restaurateur if autre_installation else None}))
+            "autre_installation": bool(autre_installation), "restaurateur": restaurateur if autre_installation else None,
+            "exiger_signature": bool(exiger_signature), "empreinte": empreinte if autre_installation else None,
+            "jeton": (_reprise or {}).get("jeton") or secrets.token_hex(16)})
+        contenu_repere.update(machine=socket.gethostname(), pid=os.getpid(), vie=timezone.now().isoformat())
+        ecrire_etat_sauvegardes(repere, json.dumps(contenu_repere))
+        garde = _GarderRepere(repere, contenu_repere)
         try:  # remplacement de la base en une étape : en cas d'échec, elle est telle qu'avant (rien à reprendre)
             if source_db is not None:
                 if lisible:
@@ -1276,9 +1517,11 @@ def restaurer(chemin, sauvegarder_avant=True, par="", origine="commande", autre_
                     # tables vidées par TRUNCATE, sans statistiques : ANALYZE après la validation (PostgreSQL ; test :
                     # parametres/test_statistiques_a_jour_restaurer_postgresql.py)
                     statistiques_a_jour(alias)
-        except Exception:
-            shutil.rmtree(racine / NOUVEAUX, ignore_errors=True)
-            repere.unlink(missing_ok=True)
+        except BaseException as x:
+            garde.arreter()
+            if isinstance(x, Exception):
+                shutil.rmtree(racine / NOUVEAUX, ignore_errors=True)
+                _effacer_etat(repere)
             raise
         # la base est remplacée : une interruption brutale est terminée au démarrage suivant (repère gardé) ; une erreur
         # ramène tout à l'état d'avant (archive « before-restore »), registre commun compris
@@ -1297,7 +1540,12 @@ def restaurer(chemin, sauvegarder_avant=True, par="", origine="commande", autre_
             if autre_installation:
                 d["restaurateur"] = etat_restaurateur
         except Exception as e:
+            garde.arreter()  # le retour écrit son propre repère : plus aucun signe de vie de celui-ci
             _revenir_avant(e, chemin, avant, repere, par)
+        except BaseException:
+            garde.arreter()
+            raise
+        garde.arreter()
     d["comptes_sans_mot_de_passe"] = comptes_sans_mot_de_passe()
     if d["comptes_sans_mot_de_passe"]:
         journal.warning("Restore: %s account(s) without a password (backups hold no password and the shared registry "
@@ -1305,12 +1553,67 @@ def restaurer(chemin, sauvegarder_avant=True, par="", origine="commande", autre_
                         d["comptes_sans_mot_de_passe"])
     _expirer_exports_absents()
     noter_base_abimee("")
-    _noter_restauration(chemin, d, avant, par, origine, autre_installation)
-    repere.unlink(missing_ok=True)
+    _finir_repere(repere, contenu_repere)  # avant l'historique : la restauration est faite, quoi qu'il arrive ensuite
+    try:
+        _noter_restauration(chemin, d, avant, par, origine, autre_installation)
+    except OSError as x:  # seau injoignable : la restauration est faite, seul l'historique manque
+        journal.error("Restore of %s done, but not written in the history of the restores (%s)", chemin.name, x)
     journal.info("Restore of %s (version %s, %s)%s%s", chemin.name, d.get("version"), d.get("date"),
                  f"; previous state kept in {avant.nom}" if avant else "",
                  " (interrupted restore finished)" if _reprise is not None else "")
     return d
+
+
+def _finir_repere(repere, contenu):
+    """Restauration terminée : stockage S3, marque « terminée » dans le registre commun (jeton du repère signé), puis
+    repère effacé (trois essais) ; si le seau ne répond pas, le repère reste mais la marque le dit terminé : il n'est
+    jamais repris, et il est effacé au passage suivant (``restauration_en_cours``). Disque : repère effacé."""
+    if not S3.actif():
+        _effacer_etat(repere)
+        return
+    from django.core.cache import caches
+
+    try:
+        caches["connexion"].set(TERMINEE + contenu["jeton"], True, 90 * 24 * 3600)
+    except Exception:  # noqa: BLE001 - registre injoignable : l'effacement du repère suffit s'il réussit
+        journal.exception("Restore done: its end could not be noted in the shared registry")
+    for essai in range(3):
+        try:
+            _effacer_etat(repere)
+            _recents_repere.pop(str(repere), None)
+            return
+        except OSError as x:
+            erreur = x
+            time.sleep(2 * (essai + 1))
+    journal.error("Restore done, but its marker could not be deleted from the S3 storage (%s): it is marked as finished "
+                  "and never resumed; it is deleted when the storage answers", erreur)
+
+
+class _GarderRepere:
+    """Stockage S3 : pendant une restauration, le repère du seau est réécrit toutes les ``VIE`` secondes avec un signe de
+    vie (hors signature) ; un autre exemplaire qui démarre voit qu'elle avance et ne la refait pas. Disque : rien."""
+
+    def __init__(self, repere, contenu):
+        import threading
+
+        self.repere, self.contenu, self.fin = repere, dict(contenu), threading.Event()
+        self.fil = None
+        if S3.actif():
+            self.fil = threading.Thread(target=self._boucle, name="probant-repere-vie", daemon=True)
+            self.fil.start()
+
+    def _boucle(self):
+        while not self.fin.wait(VIE):
+            try:
+                self.contenu["vie"] = timezone.now().isoformat()
+                ecrire_etat_sauvegardes(self.repere, json.dumps(self.contenu))
+            except Exception:  # noqa: BLE001 - un signe de vie manqué : réessayé au tour suivant
+                journal.warning("Restore marker: sign of life not written", exc_info=True)
+
+    def arreter(self):
+        self.fin.set()
+        if self.fil is not None and self.fil.is_alive():
+            self.fil.join(timeout=VIE + 5)
 
 
 class ErreurApresRemplacement(ErreurSauvegarde):
@@ -1364,19 +1667,41 @@ def _revenir_avant(erreur, chemin, avant, repere, par):
 
 def reprendre_restauration():
     """Démarrage : termine une restauration interrompue de l'espace courant (repère « restauration en cours ») en la
-    refaisant depuis son archive. Renvoie None (rien à faire), ou (archive, erreur) ; erreur vide si c'est terminé."""
+    refaisant depuis son archive. Renvoie None (rien à faire), ou (archive, erreur) ; erreur vide si c'est terminé.
+    Jamais moins de contrôles que la restauration reprise : signature de l'archive exigée si elle l'était, et toujours
+    avec le stockage S3 (sauf archive d'une autre installation : son fichier local, à l'empreinte notée dans le repère
+    signé). Stockage S3 : repère illisible, sans signature valide, ou d'un autre exemplaire encore vivant : pas repris,
+    le message le dit."""
     e = restauration_en_cours()
     if e is None:
         return None
+    if e.get("illisible"):
+        return "?", (f"the restore marker cannot be read in the S3 storage ({e.get('erreur')}): unreadable, the restore "
+                     "may be half done; the tool tries again when the storage answers")
+    nom_archive = Path(str(e.get("archive", ""))).name or "?"
+    if e.get("invalide"):
+        journal.error("Restore marker without a valid signature in the backups folder: ignored, not resumed")
+        return nom_archive, ("restore marker without a valid signature of this installation: not resumed. Check the "
+                             f"bucket, then delete {EN_COURS} from the backups folder of the bucket")
+    if vivant_ailleurs(e):
+        return nom_archive, (f"restore in progress on another copy of the application ({e.get('machine')}): not resumed "
+                             f"here; it is resumed if that copy gives no sign of life for {VIE_MAX // 60} minutes")
     chemin = Path(e.get("archive", ""))
     if not chemin.is_file():
         chemin = dossier() / chemin.name
+    autre_installation = e.get("autre_installation", False)
+    exiger = bool(e.get("exiger_signature")) or (S3.actif() and not autre_installation)
     try:
+        if S3.actif() and autre_installation and not e.get("empreinte"):
+            raise ErreurSauvegarde("restore marker of a backup from another installation without its checksum")
+        if not chemin.is_file() and NOM.match(chemin.name):
+            rapatrier(chemin)  # après un redéploiement : l'archive est dans le seau
         if not chemin.is_file():
             raise ErreurSauvegarde(libelle("admin.sauvegarde.introuvable", nom=chemin.name))
         restaurer(chemin, par=e.get("par", ""), origine=e.get("origine", "commande"),
                   autre_espace=e.get("autre_espace", False), _reprise=e, reconstruire=e.get("reconstruire", False),
-                  autre_installation=e.get("autre_installation", False), restaurateur=e.get("restaurateur"))
+                  autre_installation=autre_installation, restaurateur=e.get("restaurateur"), exiger_signature=exiger,
+                  empreinte=e.get("empreinte") if autre_installation else None)
     except Exception as x:  # signalé (démarrage, /sante/) ; le repère reste : l'IT décide
         journal.exception("Interrupted restore of %s could not be finished", chemin.name)
         return chemin.name, str(x) or type(x).__name__
@@ -1499,7 +1824,10 @@ def _restaurer_fichiers(z):
 
 def _echanger_fichiers(racine):
     """Les fichiers actuels passent dans ``.restore-old``, ceux de l'archive (``.restore-new``) prennent leur place,
-    puis ``.restore-old`` est effacé. Renommages seulement (même disque) : rapide, sans copie."""
+    puis ``.restore-old`` est effacé. Renommages seulement (même disque) : rapide, sans copie. Fichiers dans S3 :
+    ``_echanger_fichiers_s3``."""
+    if ST.s3_actif():
+        return _echanger_fichiers_s3(racine)
     racine = Path(racine)
     proteges = _proteges(racine)
     nouveaux, anciens = racine / NOUVEAUX, racine / ANCIENS_FICHIERS
@@ -1526,6 +1854,30 @@ def _echanger_fichiers(racine):
                 os.replace(entree, cible)
     shutil.rmtree(nouveaux, ignore_errors=True)
     shutil.rmtree(anciens, ignore_errors=True)
+
+
+def _echanger_fichiers_s3(racine):
+    """Fichiers dans S3 : ceux de l'archive (extraits et contrôlés dans ``.restore-new`` du dossier local de l'espace)
+    déposés dans le stockage sous leur nom, puis ceux de l'espace qui ne sont pas dans l'archive effacés ; les dossiers
+    jamais sauvegardés (``EXCLUS`` : imports en attente, gros exports) sont gardés, comme sur disque. Un échec (service
+    injoignable) lève ``ErreurStockage`` : la restauration revient alors à l'archive « before-restore »
+    (``_revenir_avant``), ou se termine au démarrage suivant (repère gardé). Le disque local n'est pas touché."""
+    nouveaux = Path(racine) / NOUVEAUX
+    stockage = ST.stockage()
+    gardes = set()
+    if nouveaux.is_dir():
+        for f in sorted(p for p in nouveaux.rglob("*") if p.is_file()):
+            rel = f.relative_to(nouveaux).as_posix()
+            if not ST.nom_sur(rel):  # « \\ » d'une archive forgée : même clé qu'un autre fichier, ignoré
+                journal.warning("Restore: file %r of the archive ignored (name not allowed in the S3 storage)", rel)
+                continue
+            stockage.remplacer(rel, f)
+            gardes.add(rel)
+    for rel, _ in stockage.lister():
+        if rel in gardes or rel.split("/", 1)[0] in EXCLUS or not ST.nom_sur(rel):
+            continue
+        stockage.delete(rel)
+    shutil.rmtree(nouveaux, ignore_errors=True)
 
 
 # ---------------------------------------------------------------- planification
@@ -1573,14 +1925,14 @@ def noter_echec_auto(erreur, code=None):
     f = ESP.dossier_sauvegardes(code) / ECHEC_AUTO
     try:
         f.parent.mkdir(parents=True, exist_ok=True)
-        _ecrire_atomique(f, json.dumps({"date": timezone.now().isoformat(), "error": type(erreur).__name__}))
+        ecrire_etat_sauvegardes(f, json.dumps({"date": timezone.now().isoformat(), "error": type(erreur).__name__}))
     except OSError:
-        pass  # disque plein : la ligne « Espace disque » le dit
+        pass  # disque plein, seau injoignable : la ligne « Espace disque » ou « Fichiers » le dit
 
 
 def effacer_echec_auto(code=None):
     try:
-        (ESP.dossier_sauvegardes(code) / ECHEC_AUTO).unlink(missing_ok=True)
+        _effacer_etat(ESP.dossier_sauvegardes(code) / ECHEC_AUTO)
     except OSError:
         pass
 
@@ -1588,7 +1940,7 @@ def effacer_echec_auto(code=None):
 def echec_auto(code=None):
     """Date (aware) du dernier échec de la sauvegarde automatique de l'espace, s'il n'a pas été suivi d'une réussite."""
     try:
-        d = json.loads((ESP.dossier_sauvegardes(code) / ECHEC_AUTO).read_text(encoding="utf-8"))
+        d = json.loads(lire_etat_sauvegardes(ESP.dossier_sauvegardes(code) / ECHEC_AUTO) or "")
         return datetime.datetime.fromisoformat(d["date"])
     except (OSError, ValueError, KeyError, TypeError):
         return None
@@ -1674,7 +2026,12 @@ MODELES_REGISTRE = ["espaces.installation", "espaces.espace", "espaces.compte", 
 
 
 def archives_registre():
+    """Archives du registre commun, la plus récente d'abord (chemins ; avec le stockage S3, celles du seau, recopiées
+    sur le disque par ``rapatrier`` avant usage). Jamais listées ni téléchargeables dans l'outil."""
     d = ESP.dossier_sauvegardes_commun()
+    if S3.actif():
+        return sorted((d / n for n, _ in S3.lister(d) if NOM_REGISTRE.match(n)), key=lambda p: (_horodatage(p.name), p.name),
+                      reverse=True)
     if not d.is_dir():
         return []
     return sorted((p for p in d.iterdir() if NOM_REGISTRE.match(p.name) and p.is_file()), key=lambda p: (_horodatage(p.name), p.name), reverse=True)
@@ -1689,7 +2046,8 @@ def creer_registre(motif=""):
     d.mkdir(parents=True, exist_ok=True)
     maintenant = timezone.localtime()
     nom = f"registry-{maintenant:%Y%m%d-%H%M%S}{'-' + motif if motif else ''}.zip"
-    while (d / nom).exists():
+    pris = {n for n, _ in S3.lister(d)} if S3.actif() else set()
+    while (d / nom).exists() or nom in pris:
         time.sleep(1)
         maintenant = timezone.localtime()
         nom = f"registry-{maintenant:%Y%m%d-%H%M%S}{'-' + motif if motif else ''}.zip"
@@ -1712,6 +2070,7 @@ def creer_registre(motif=""):
                                                       "identifiant_installation": identifiant_de_l_installation(),
                                                       "migrations": migrations}, indent=1))
         os.replace(partiel, d / nom)
+        _publier(d / nom)
     finally:
         if partiel.exists():
             partiel.unlink()
@@ -1719,7 +2078,7 @@ def creer_registre(motif=""):
     garder = avant_derniere_mise_a_jour(liste)
     for ancienne in liste[max(settings.SAUVEGARDE_CONSERVER, 1):]:
         if ancienne not in garder:
-            ancienne.unlink()
+            _supprimer_archive(ancienne)
     return d / nom
 
 

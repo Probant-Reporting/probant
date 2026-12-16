@@ -22,8 +22,6 @@ le dépôt et le retrait déjà journalisés), après = le motif ; ni contenu du
 déposée.
 """
 import datetime
-from functools import partial
-from pathlib import Path
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -34,6 +32,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from espaces import contexte as ESP
+from espaces.stockage import effaceur
 from parametres.libelles import libelle
 from parametres.models import Instance
 from referentiel.models import KPI
@@ -113,10 +112,10 @@ def supprimer(utilisateur, ids):
             continue
         preuve, reponse = ligne["preuve"], ligne["reponse"]
         nom = preuve.nom_fichier
-        chemin = preuve.fichier.path if preuve.fichier.name else None  # chemin figé : l'espace courant peut changer ensuite
+        # fichier figé (chemin sur disque, nom complet dans S3) : l'espace courant peut changer ensuite
+        effacer = effaceur(preuve.fichier.storage, preuve.fichier.name) if preuve.fichier.name else None
         preuve.delete()
-        if chemin:  # le fichier n'est effacé qu'une fois la suppression enregistrée
-            effacer = partial(Path(chemin).unlink, missing_ok=True)
+        if effacer:  # le fichier n'est effacé qu'une fois la suppression enregistrée
             transaction.on_commit(effacer, using=ESP.alias_courant())
         Journal.ecrire(utilisateur, ACTION_JOURNAL, reponse, "preuve", nom,
                        f"Durée de conservation dépassée : {mois} mois après la fin de la période {reponse.periode}")

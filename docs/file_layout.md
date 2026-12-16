@@ -39,7 +39,7 @@ The tool organises the data folder itself. A `README.txt` file in the folder rem
 │   │   └── logo/                logo of the installation (Administration › Settings › Identity)
 │   ├── pending-imports/         files uploaded for an import; deleted after use, never backed up
 │   └── exports/                 large exports made in the background; deleted after 7 days (setting), never backed up
-├── sign-in-attempts/            count of failed sign-ins, shared by all the server processes (never backed up)
+├── sign-in-attempts/            former count of failed sign-ins (before 1.1.2; now in the database)
 ├── ai-keys/<code>.key           key of the AI assistant of each space (docs/ai_socket.md): never in the database, never backed up
 ├── ca-bundle.pem                certificate authorities of the system and those added by the IT, joined at each start (only when the IT adds authorities, docs/installation.md, "Company network"); never backed up
 ├── backups/                     DATED ARCHIVES (database + files)
@@ -55,6 +55,10 @@ The tool organises the data folder itself. A `README.txt` file in the folder rem
         ├── database.sqlite3
         └── files/               same layout as above (evidence/, settings/logo/, pending-imports/, exports/)
 ```
+
+With the S3 option (`FILES_S3_*`, installation guide, “Store the files in S3”), the documents uploaded in the tool
+(`files/` of each space) go to a bucket instead, with the same layout: `<prefix>/principal/` for the main space,
+`<prefix>/<code>/` for the other spaces. Everything else stays in this folder.
 
 The names of folders and files are in English, for example `evidence/` for evidence files and `backups/` for backups.
 The interface of the tool is available in French, English, Spanish, German, Italian, Dutch, and Portuguese.

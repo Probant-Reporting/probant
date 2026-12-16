@@ -259,7 +259,11 @@ class Instance(models.Model):
         """Logo déposé dont le fichier existe encore (une base restaurée sans ses fichiers garde le nom du logo) :
         sinon la pastille du sigle, plutôt qu'une image cassée."""
         try:
-            return bool(self.logo) and self.logo.storage.exists(self.logo.name)
+            if not self.logo:
+                return False
+            # stockage S3 : réponse gardée une minute par exemplaire (la page en tête de chaque écran ne fait pas une
+            # requête au service à chaque affichage ; un nouveau logo a un autre nom)
+            return getattr(self.logo.storage, "existe_recent", self.logo.storage.exists)(self.logo.name)
         except OSError:
             return False
 

@@ -54,6 +54,8 @@
  "cadre.erreur.500.titre": "Error del servidor",
  "cadre.erreur.503.stockage.texte": "El servidor no puede guardar nada (disco lleno o protegido contra escritura). La herramienta no ha guardado su última acción, ni siquiera en parte. Avise al administrador de la herramienta. Cuando vuelva a haber espacio libre, inténtelo de nuevo.",
  "cadre.erreur.503.stockage.titre": "Imposible guardar por ahora",
+ "cadre.erreur.503.s3.titre": "Archivos inaccesibles por ahora",
+ "cadre.erreur.503.s3.texte": "La herramienta no puede acceder al almacenamiento que guarda sus archivos (justificantes, logotipo, importaciones, exportaciones). No ha guardado su última acción, ni siquiera en parte. Vuelva a intentarlo dentro de unos minutos. Si el problema continúa, avise al administrador de la herramienta.",
  "cadre.erreur.accueil": "Volver a la página de inicio",
  "cadre.erreur.code": "Error {code}",
  "cadre.evitement": "Ir al contenido",

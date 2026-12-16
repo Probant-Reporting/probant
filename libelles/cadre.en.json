@@ -54,6 +54,8 @@
  "cadre.erreur.500.titre": "Server error",
  "cadre.erreur.503.stockage.texte": "The server cannot save anything (the disk is full or write-protected). The tool did not save your last action, not even in part. Tell the administrator of the tool. When there is free space again, try again.",
  "cadre.erreur.503.stockage.titre": "Saving is not possible for now",
+ "cadre.erreur.503.s3.titre": "Files cannot be reached for now",
+ "cadre.erreur.503.s3.texte": "The tool cannot reach the storage that keeps its files (evidence, logo, imports, exports). It did not save your last action, not even in part. Try again in a few minutes. If the problem continues, tell the administrator of the tool.",
  "cadre.erreur.accueil": "Back to the home page",
  "cadre.erreur.code": "Error {code}",
  "cadre.evitement": "Skip to content",

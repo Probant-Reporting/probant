@@ -38,7 +38,7 @@ class Command(BaseCommand):
             liste = SV.archives()
             for a in liste:
                 self.stdout.write(f"{a.nom}  {SV.taille_lisible(a.taille)}")
-            self.stdout.write(f"{len(liste)} backup(s) in {SV.dossier()}")
+            self.stdout.write(f"{len(liste)} backup(s) in {SV.emplacement()}")
             return
         if o["planifier"]:
             SV.planifier(o["heure"])
@@ -53,7 +53,8 @@ class Command(BaseCommand):
         except SV.ErreurSauvegarde as e:
             raise CommandError(str(e)) from e
         supprimees = SV.tourner(o["conserver"])
-        self.stdout.write(self.style.SUCCESS(f"Backup created: {a.chemin} ({SV.taille_lisible(a.taille)})"))
+        ou = f"{a.nom} in {SV.emplacement()}" if SV.S3.actif() else a.chemin  # disque : comme avant
+        self.stdout.write(self.style.SUCCESS(f"Backup created: {ou} ({SV.taille_lisible(a.taille)})"))
         if supprimees:
             self.stdout.write(f"Rotation: {len(supprimees)} old archive(s) deleted.")
         # registre commun (comptes, réglages de l'installation) : comme le planificateur, une archive par jour au plus,

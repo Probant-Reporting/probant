@@ -298,6 +298,8 @@
  "saisie.erreur.alerte_inconnue": "Alerta desconhecido.",
  "saisie.erreur.choisir_fichier": "Escolha um ficheiro.",
  "saisie.erreur.preuve_non_enregistree": "A ferramenta não consegue guardar o comprovativo no servidor (disco cheio ou pasta protegida). Nada foi alterado. Avise o administrador da ferramenta.",
+ "saisie.erreur.preuve_s3": "A ferramenta não consegue aceder agora ao armazenamento de ficheiros. Não guardou o comprovativo e nada foi alterado. Tente novamente dentro de alguns minutos. Se o problema continuar, avise o administrador da ferramenta.",
+ "saisie.erreur.preuve_s3_refus": "O armazenamento de ficheiros recusou guardar o comprovativo e nada foi alterado. Avise o administrador da ferramenta: a IT tem de verificar o acesso ao armazenamento.",
  "saisie.erreur.justifier_interdit": "Não pode justificar este alerta.",
  "saisie.erreur.preuve_hors_perimetre": "Este comprovativo está fora do seu âmbito.",
  "saisie.erreur.referentiel_hors_perimetre": "Este referencial não lhe diz respeito.",
