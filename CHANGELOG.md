@@ -54,6 +54,9 @@ Each version has the same three parts: `Highlights`, `For IT`, and `Security`. T
 
 ### Security
 
+- Django 5.2.20 (security release of the long-term support line): fixes for SQL injection in some lookups with
+  percent signs, cross-site scripting in `truncatechars_html`, cache poisoning, lists of the expert mode (`/admin/`), and
+  GIS, which this tool does not use. `pip-audit` finds no other known vulnerability in the packages.
 - The bucket stays private: the browser never receives an address of the bucket. Every file goes through the tool,
   with the same permissions and the same headers as on disk. The tool never overwrites a file. The log gives the cause
   of an error of the storage, never the secret key.

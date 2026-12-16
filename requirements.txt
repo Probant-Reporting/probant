@@ -10,7 +10,7 @@
 #      vulnerabilities.
 # Django stays on a long-term support line (5.2): a newer 5.2.x patch release can be taken freely; move to another line
 # only with a full test run and the update rehearsal (qa/migration_rehearsal.py).
-Django==5.2.19
+Django==5.2.20
 asgiref==3.13.0
 sqlparse==0.6.1
 openpyxl==3.1.5
